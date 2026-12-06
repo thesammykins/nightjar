@@ -7,6 +7,9 @@ impl Launcher {
     /// nothing changed: the style is rebuilt only for a new palette or motion setting.
     pub(super) fn sync_look(&mut self, ctx: &egui::Context, hosts: &Hosts) {
         let s = &self.settings;
+        // The Key names and Ctrl+K settings, live: every chord shown and the stream's keys read them.
+        crate::shortcuts::set_mac_key_names(s.mac_key_names);
+        crate::shortcuts::set_ctrl_k_palette(s.ctrl_k_palette);
         let still = match s.reduce_motion {
             ReduceMotion::Reduce => true,
             ReduceMotion::Full => false,
@@ -57,7 +60,12 @@ impl Launcher {
                 None
             }
         });
-        let Some(step) = step else { return false };
+        step.is_some_and(|step| self.zoom_step(ctx, step))
+    }
+
+    /// One zoom step from Auto's current size (`step` 1 or -1), or back to Auto (0). Returns
+    /// whether it changed.
+    pub(super) fn zoom_step(&mut self, ctx: &egui::Context, step: i32) -> bool {
         let stored = self.settings.ui_zoom;
         let current = if stored == 0 { auto_zoom_now(ctx) } else { stored };
         let zoom = if step == 0 { 0 } else { step_zoom(current, step) };

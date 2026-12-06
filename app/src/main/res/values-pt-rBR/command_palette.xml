@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Paleta de comandos</string>
+    <string name="palette_search_hint">Buscar ações</string>
+    <string name="palette_group_recent">Recentes</string>
+    <string name="palette_group_stream">Transmissão</string>
+    <string name="palette_group_pc">Enviar ao PC</string>
+    <string name="palette_empty">Nenhuma ação corresponde a “%1$s”.</string>
+
+    <string name="title_palette_style">Mostrar a paleta de comandos</string>
+    <string name="summary_palette_style">Sobre a transmissão abre só a paleta. Na Central de controle abre a Central de controle com a busca ativa.</string>
+    <string-array name="palette_style_names">
+        <item>Sobre a transmissão</item>
+        <item>Na Central de controle</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K abre a paleta de comandos</string>
+    <string name="summary_ctrl_k_palette">Ctrl+K numa transmissão abre a paleta, que encontra e executa qualquer ação da transmissão. Desative se um app no PC precisar de Ctrl+K; Ctrl+Alt+Shift+H continua abrindo a paleta.</string>
+</resources>

@@ -438,6 +438,7 @@ impl Streaming {
             close_session_page_requested: false,
             quit_on_leave: false,
             shortcut_sheet: None,
+            palette: None,
             keys_down: HashSet::new(),
             shortcut_held: None,
             mouse_down: HashSet::new(),

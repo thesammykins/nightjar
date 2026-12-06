@@ -185,6 +185,8 @@ final class GameFingerTouchHandler {
             game.keyboardInput.toggleKeyboardOverlay();
         } else if (FingerTapGesture.PC_KEYBOARD.equals(action)) {
             game.keyboardInput.togglePcKeyboard();
+        } else if (FingerTapGesture.PALETTE.equals(action)) {
+            game.menuActions.togglePalette(false);
         } else if (FingerTapGesture.MIDDLE_CLICK.equals(action)) {
             if (middleButtonUpPending) {
                 game.bitrateHandler.removeCallbacks(middleButtonUp);

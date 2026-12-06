@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Komut paleti</string>
+    <string name="palette_search_hint">Eylem ara</string>
+    <string name="palette_group_recent">Son kullanılanlar</string>
+    <string name="palette_group_stream">Yayın</string>
+    <string name="palette_group_pc">Bilgisayara gönder</string>
+    <string name="palette_empty">“%1$s” ile eşleşen eylem yok.</string>
+
+    <string name="title_palette_style">Komut paletini göster</string>
+    <string name="summary_palette_style">Yayının üzerinde yalnızca paleti açar. Kontrol Merkezi\'nde, arama etkin olarak Kontrol Merkezi\'ni açar.</string>
+    <string-array name="palette_style_names">
+        <item>Yayının üzerinde</item>
+        <item>Kontrol Merkezi\'nde</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K komut paletini açar</string>
+    <string name="summary_ctrl_k_palette">Yayın sırasında Ctrl+K, her yayın eylemini bulup çalıştıran paleti açar. Bilgisayardaki bir uygulama Ctrl+K kullanıyorsa kapatın; Ctrl+Alt+Shift+H paleti yine açar.</string>
+</resources>

@@ -204,6 +204,20 @@ public final class ControlCenterDock extends Dialog implements ControlCenterFram
         frame.place(sheet, compact, television, radii, page.scroll());
     }
 
+    /**
+     * The command palette's search field under the header (its In the Control Center style): the window then keeps the
+     * panel above the soft keyboard.
+     */
+    void setSearch(View field) {
+        int edge = context.getResources().getDimensionPixelSize(R.dimen.stream_menu_edge);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.setMargins(edge, 0, edge, spacing);
+        column.addView(field, 1, params);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        frame.setFollowsIme(true);
+    }
+
     /** The 4-pill top tab bar: the tabs that have something, in order, and the active one. */
     void setRail(List<String> shown, String selected) {
         modules = new ArrayList<>(shown);

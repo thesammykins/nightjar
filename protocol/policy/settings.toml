@@ -2641,6 +2641,16 @@ scope = "global"
 advice = "Off by default. Shows a round button over the stream that opens the Control Center with a tap; drag it to move it, and it keeps its place across sessions and rotations. **Show menu button** under the menu's More turns it on or off during a stream. Not shown on TVs. Android only: the desktop client opens the menu from the pointer and keys. See [the Control Center](controls.md#the-control-center)."
 
 [[android_setting]]
+key = "list_palette_style"
+category = "category_stream_menu"
+tier = "more"
+kind = "list"
+xml_default = "over_stream"
+scope = "global"
+desktop_key = "palette_style"
+advice = "Over the stream (default) opens the command palette by itself, a sheet from the bottom on a phone held upright. In the Control Center opens the Control Center with its search focused instead, so everything stays in one place. See [the command palette](controls.md#the-command-palette)."
+
+[[android_setting]]
 key = "list_stream_menu_button_y"
 category = "category_stream_menu"
 tier = "more"
@@ -2773,7 +2783,7 @@ tier = "more"
 kind = "list"
 xml_default = "keyboard"
 scope = "global"
-advice = "Choose System keyboard (default), PC keyboard, Keyboard & mouse, Middle click or Off. Works in Trackpad, Direct mouse and Local cursor modes."
+advice = "Choose System keyboard (default), PC keyboard, Keyboard & mouse, Command palette, Middle click or Off. Works in Trackpad, Direct mouse and Local cursor modes."
 
 [[android_setting]]
 key = "list_four_finger_tap"
@@ -2782,7 +2792,7 @@ tier = "more"
 kind = "list"
 xml_default = "none"
 scope = "global"
-advice = "Choose Keyboard & mouse, System keyboard, PC keyboard, Middle click or Off (default). Four fingers never also trigger the three-finger action."
+advice = "Choose Keyboard & mouse, System keyboard, PC keyboard, Command palette, Middle click or Off (default). Four fingers never also trigger the three-finger action."
 
 [[android_setting]]
 key = "checkbox_multi_touch_finger_taps"
@@ -2911,6 +2921,17 @@ tier = "more"
 kind = "action"
 scope = "global"
 advice = "Open to change, turn off or reset Nightjar's own key combinations in a stream (the same ones as desktop Nightjar): the Control Center (Ctrl+Alt+Shift+Tab), Disconnect, Release input, the performance overlay, the PC keyboard and the local cursor. Change records 2 to 4 keys, Ctrl, Alt or Shift and one other key; a combination that types, belongs to Windows or another hotkey has is refused. See [stream hotkeys](controls.md#stream-hotkeys)."
+
+[[android_setting]]
+key = "checkbox_ctrl_k_palette"
+category = "category_keyboard_shortcuts"
+tier = "more"
+kind = "bool"
+xml_default = "true"
+scope = "global"
+desktop_key = "ctrl_k_palette"
+shown_only = "while a physical keyboard is connected"
+advice = "On by default: Ctrl+K in a stream opens the command palette, which finds and runs every stream action. Turn off when an app on the PC needs Ctrl+K; Ctrl+Alt+Shift+H still opens the palette. See [the command palette](controls.md#the-command-palette)."
 
 [[android_setting]]
 key = "checkbox_capture_system_keys"
@@ -4361,6 +4382,29 @@ default_expr = "false"
 scope = "layer"
 override_allowed = true
 android_key = "checkbox_clipboard_sync"
+
+[[desktop_setting]]
+key = "ctrl_k_palette"
+rust_type = "bool"
+default_expr = "true"
+scope = "global"
+override_allowed = false
+android_key = "checkbox_ctrl_k_palette"
+
+[[desktop_setting]]
+key = "palette_style"
+rust_type = "PaletteStyle"
+default_expr = "PaletteStyle::OverStream"
+scope = "global"
+override_allowed = false
+android_key = "list_palette_style"
+
+[[desktop_setting]]
+key = "mac_key_names"
+rust_type = "MacKeyNames"
+default_expr = "MacKeyNames::Words"
+scope = "global"
+override_allowed = false
 
 [[desktop_setting]]
 key = "keyboard_follows_text_fields"

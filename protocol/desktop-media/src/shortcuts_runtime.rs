@@ -27,6 +27,7 @@ impl KeySdlExt for Key {
     fn scancode(self) -> Option<SDL_Scancode> {
         Some(match self {
             Key::Tab => SDL_SCANCODE_TAB,
+            Key::K => SDL_SCANCODE_K,
             Key::N => SDL_SCANCODE_N,
             Key::F => SDL_SCANCODE_F,
             Key::F1 => SDL_SCANCODE_F1,
@@ -216,6 +217,13 @@ pub fn key_action(scope: Scope, scancode: SDL_Scancode, mods: SDL_Keymod) -> Opt
         && let Some(action) = hotkey_action(scancode, mods)
     {
         return Some(action);
+    }
+    // Ctrl+K, or ⌘K on a Mac, opens the command palette as its hotkey does, and stays off the PC.
+    if scope == Scope::Stream && scancode == SDL_SCANCODE_K {
+        let held = modifier_bits(mods);
+        if matches!(held, 0x02 | 0x08) && shortcuts::k_opens_palette(held == 0x08, held == 0x02) {
+            return Some(Action::StreamShortcuts);
+        }
     }
     shortcuts::KEYS
         .iter()

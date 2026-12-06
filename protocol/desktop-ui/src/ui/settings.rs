@@ -74,7 +74,7 @@ pub(super) const SECTION_KEYS: [&[&[&str]]; SECTION_COUNT] = [
     // Mouse & keyboard: pointer, touchpad and keyboard rows.
     &[&["mouse_mode"],
         &["mouse_speed"], &["mouse_nav_buttons"], &["native_touchpad"],
-        &["keyboard_follows_text_fields"], &["clipboard_sync"],
+        &["keyboard_follows_text_fields"], &["clipboard_sync"], &["palette_style"], &["ctrl_k_palette"], &["mac_key_names"],
         &["capture_system_keys", "system_keys_fullscreen_only"], &["right_alt_as_meta"]],
     &[&["audio"], &["play_audio_on_host"], &["microphone"], &["mic_input_device"], &["mic_echo_cancel"], &["mic_noise_suppression"], &["mic_auto_gain"], &["mic_gain"],
         &["audio_output_device"], &["mute_audio"], &["audio_passthrough"]],
@@ -174,7 +174,7 @@ pub(super) use widgets::setting_row;
 use choices::{
     back_button_name, controllers_name, decoder_name, enhancement_choice, lower_bitrate_name,
     mouse_name, no_results, picked_keys, preset_key, roaming_name, scrolling_name,
-    sharp_color_name, short_edge_name, system_keys_name, unused_with, video_position_name,
+    sharp_color_name, short_edge_name, system_keys_name, palette_style_name, mac_key_names_name, unused_with, video_position_name,
     window_name,
 };
 use rows::{

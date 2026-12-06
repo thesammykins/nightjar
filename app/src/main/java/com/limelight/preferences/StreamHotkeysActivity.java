@@ -121,7 +121,8 @@ public final class StreamHotkeysActivity extends NightjarActivity {
         row.addView(button, params);
     }
 
-    static int actionLabel(String id) {
+    /** A stream hotkey's name, as this page and the command palette say it. */
+    public static int actionLabel(String id) {
         switch (id) {
             case StreamHotkeys.STREAM_MENU: return R.string.stream_hotkey_action_stream_menu;
             case StreamHotkeys.QUIT: return R.string.stream_hotkey_action_quit;
@@ -133,6 +134,7 @@ public final class StreamHotkeysActivity extends NightjarActivity {
             case StreamHotkeys.CURSOR: return R.string.stream_hotkey_action_cursor;
             case StreamHotkeys.MOUSE_MODE: return R.string.stream_hotkey_action_mouse_mode;
             case StreamHotkeys.MOUSE_MODE_LOCK: return R.string.stream_hotkey_action_mouse_mode_lock;
+            case StreamHotkeys.PALETTE: return R.string.palette_title;
             default: throw new IllegalArgumentException("No label for stream hotkey " + id);
         }
     }

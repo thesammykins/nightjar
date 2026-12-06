@@ -13,7 +13,10 @@ impl App {
         session: nightjar_core::session::Session,
         facts: stream::Facts,
     ) {
+        // The palette's recent actions stay for the app's run, from stream to stream.
+        let recent = std::mem::take(&mut self.overlay.palette.recent);
         self.overlay = StreamOverlay::default();
+        self.overlay.palette.recent = recent;
         // The Control Center's hints start with what started the stream.
         self.overlay.input = self.launcher.input_source;
         if let Some(auto) = self.autostream.as_mut() {
@@ -642,6 +645,7 @@ impl App {
                 && self.overlay.menu_page == stream_menu::Page::Grid
                 && self.overlay.session_page.is_none()
                 && streaming.shortcut_sheet.is_none()
+                && streaming.palette.is_none()
             {
                 // Who waits to join is on the Control Center's Guests page.
                 self.overlay.center.select(
@@ -790,6 +794,7 @@ impl App {
         let shortcuts = &mut self.launcher.shortcuts;
         self.overlay.ui_zoom = self.launcher.settings.ui_zoom;
         self.overlay.control_center_scale = self.launcher.settings.control_center_scale;
+        self.overlay.palette_style = self.launcher.settings.palette_style;
         let mut shortcuts_changed = false;
         let screenshot = std::mem::take(&mut self.screenshot_requested);
         sdl::read_back_frames(renderer, screenshot);

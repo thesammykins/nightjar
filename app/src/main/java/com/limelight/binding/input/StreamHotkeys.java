@@ -38,6 +38,8 @@ public final class StreamHotkeys {
     public static final String MOUSE_MODE = "mouse_mode";
     /** Automatic mouse mode: lock the current mode, or return to automatic. */
     public static final String MOUSE_MODE_LOCK = "mouse_mode_lock";
+    /** The command palette (ui/CommandPalette); the shared table's id is still {@code help}. */
+    public static final String PALETTE = "help";
 
     private StreamHotkeys() { }
 
@@ -85,7 +87,8 @@ public final class StreamHotkeys {
         return text.toString();
     }
 
-    static String capLabel(Context context, String cap) {
+    /** One key of a chord as its cap reads in the app's language. */
+    public static String capLabel(Context context, String cap) {
         switch (cap) {
             case "Ctrl": return context.getString(R.string.key_cap_ctrl);
             case "Shift": return context.getString(R.string.key_cap_shift);
@@ -157,6 +160,11 @@ public final class StreamHotkeys {
         }
 
         public static final Table EMPTY = new Table(Collections.emptyList());
+
+        /** The table's hotkeys, in its order. */
+        public List<Hotkey> hotkeys() {
+            return hotkeys;
+        }
 
         /** {@code modifiers} are the held {@link KeyboardPacket} modifier bits, {@code vk} the key's Windows VK. */
         public Match at(int modifiers, int vk) {

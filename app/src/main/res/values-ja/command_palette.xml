@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">コマンドパレット</string>
+    <string name="palette_search_hint">アクションを検索</string>
+    <string name="palette_group_recent">最近</string>
+    <string name="palette_group_stream">ストリーム</string>
+    <string name="palette_group_pc">PC に送信</string>
+    <string name="palette_empty">「%1$s」に一致するアクションはありません。</string>
+
+    <string name="title_palette_style">コマンドパレットの表示</string>
+    <string name="summary_palette_style">ストリームの上では、パレットだけを開きます。コントロールセンター内では、検索欄にフォーカスした状態でコントロールセンターを開きます。</string>
+    <string-array name="palette_style_names">
+        <item>ストリームの上</item>
+        <item>コントロールセンター内</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K でコマンドパレットを開く</string>
+    <string name="summary_ctrl_k_palette">ストリーム中に Ctrl+K を押すと、すべてのストリーム操作を検索・実行できるパレットが開きます。PC のアプリで Ctrl+K を使う場合はオフにしてください。Ctrl+Alt+Shift+H でもパレットを開けます。</string>
+</resources>

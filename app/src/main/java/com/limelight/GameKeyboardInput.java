@@ -146,12 +146,23 @@ final class GameKeyboardInput {
                 // When all modifiers are up, perform the special action
                 StreamHotkeys.Match match = specialHotkey;
                 specialHotkey = null;
+                boolean palette = specialPalette;
+                specialPalette = false;
                 if (match != null) runHotkey(match);
+                else if (palette) runStreamAction(StreamHotkeys.PALETTE);
 
                 // Reset special key state
                 specialKeyCode = KeyEvent.KEYCODE_UNKNOWN;
                 waitingForAllModifiersUp = false;
             }
+        }
+        // Ctrl+K opens the command palette while its setting is on (nightjar-policy palette::k_opens): Ctrl alone held.
+        else if (down && kOpensPalette(androidKeyCode, getModifierState())) {
+            specialKeyCode = androidKeyCode;
+            specialPalette = true;
+            waitingForAllModifiersUp = true;
+            breakLoneModifierTap();
+            return true;
         }
         // A stream hotkey: Ctrl, Alt or Shift held and a key the user's chord names, matched as the PC would see it
         else if (down && nonModifierKeyCode != KeyEvent.KEYCODE_UNKNOWN &&
@@ -177,6 +188,41 @@ final class GameKeyboardInput {
     // The stream's hotkeys, read once per stream from the table desktop Nightjar shares and the user's changes.
     private StreamHotkeys.Table hotkeys;
     private StreamHotkeys.Match specialHotkey;
+    // Ctrl+K went down for the palette: it opens once every modifier is up, as a hotkey runs.
+    private boolean specialPalette;
+
+    // nightjar-policy palette::k_opens(macos = false, setting, command = false, ctrl): K with Ctrl and nothing else.
+    private boolean kOpensPalette(int androidKeyCode, byte modifiers) {
+        return androidKeyCode == KeyEvent.KEYCODE_K && game.prefConfig.ctrlKPalette
+                && (modifiers & (KeyboardPacket.MODIFIER_CTRL | KeyboardPacket.MODIFIER_ALT | KeyboardPacket.MODIFIER_SHIFT
+                | KeyboardPacket.MODIFIER_META)) == KeyboardPacket.MODIFIER_CTRL;
+    }
+
+    /** Whether a key pressed in the open palette is one that opens it (its hotkey or Ctrl+K): it closes the palette then. */
+    boolean opensPalette(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        if (StreamHotkeys.isModifier(keyCode)) return false;
+        int modifiers = 0;
+        if (event.isCtrlPressed()) modifiers |= KeyboardPacket.MODIFIER_CTRL;
+        if (event.isShiftPressed()) modifiers |= KeyboardPacket.MODIFIER_SHIFT;
+        if (event.isAltPressed()) modifiers |= KeyboardPacket.MODIFIER_ALT;
+        if (event.isMetaPressed()) modifiers |= KeyboardPacket.MODIFIER_META;
+        if (kOpensPalette(keyCode, (byte) modifiers)) return true;
+        if ((modifiers & (KeyboardPacket.MODIFIER_CTRL | KeyboardPacket.MODIFIER_ALT | KeyboardPacket.MODIFIER_SHIFT)) == 0) return false;
+        StreamHotkeys.Match match = hotkeys().at(modifiers, KeyboardTranslator.translateKeyCode(keyCode) & 0xFF);
+        return match != null && StreamHotkeys.PALETTE.equals(match.hotkey.id);
+    }
+
+    /** The stream's hotkeys as this stream reads them: the palette lists them with their chords. */
+    java.util.List<com.limelight.ui.StreamMenuModel.Hotkey> streamHotkeys() {
+        return hotkeys().hotkeys();
+    }
+
+    /** Whether a hotkey's action does something in this stream now; the palette leaves out the others. */
+    boolean streamActionAvailable(String id) {
+        return !(StreamHotkeys.MOUSE_MODE.equals(id) || StreamHotkeys.MOUSE_MODE_LOCK.equals(id))
+                || game.touchInput.mouseModeHotkeysAvailable();
+    }
 
     private StreamHotkeys.Table hotkeys() {
         if (hotkeys == null) {
@@ -201,7 +247,17 @@ final class GameKeyboardInput {
     }
 
     private void runHotkey(StreamHotkeys.Match match) {
-        switch (match.hotkey.id) {
+        if (!runStreamAction(match.hotkey.id)) return;
+        // An old chord (Ctrl+Alt+Shift+C for the cursor) still works this release, and says once where it moved.
+        if (match.hotkey.chord != null && match.firstOldUse(PreferenceManager.getDefaultSharedPreferences(game))) {
+            game.messages.alert(game.getString(R.string.stream_hotkey_moved, StreamHotkeys.label(game, match.old),
+                    StreamHotkeys.label(game, match.hotkey.chord)), Toast.LENGTH_LONG);
+        }
+    }
+
+    /** Runs a stream hotkey's action by its id, as its chord does and as the command palette does; false for none. */
+    boolean runStreamAction(String id) {
+        switch (id) {
             case StreamHotkeys.CAPTURE: {
                 Handler h = game.getWindow().getDecorView().getHandler();
                 if (h != null) {
@@ -236,15 +292,14 @@ final class GameKeyboardInput {
             case StreamHotkeys.MOUSE_MODE_LOCK:
                 game.touchInput.toggleMouseModeLock();
                 break;
+            case StreamHotkeys.PALETTE:
+                game.menuActions.togglePalette(true);
+                break;
             default:
-                LimeLog.warning("No handler for stream hotkey " + match.hotkey.id);
-                return;
+                LimeLog.warning("No handler for stream hotkey " + id);
+                return false;
         }
-        // An old chord (Ctrl+Alt+Shift+C for the cursor) still works this release, and says once where it moved.
-        if (match.hotkey.chord != null && match.firstOldUse(PreferenceManager.getDefaultSharedPreferences(game))) {
-            game.messages.alert(game.getString(R.string.stream_hotkey_moved, StreamHotkeys.label(game, match.old),
-                    StreamHotkeys.label(game, match.hotkey.chord)), Toast.LENGTH_LONG);
-        }
+        return true;
     }
 
     // The host has already seen Ctrl, Alt and Shift go down for a client-side combo like Ctrl+Alt+Shift+K, and
@@ -321,14 +376,37 @@ final class GameKeyboardInput {
                 game.prefConfig.rightAltAsMeta);
     }
 
+    // A remote's Back held for palette::BACK_HOLD_MS opens the command palette; a shorter press stays Back.
+    static final long BACK_HOLD_MS = 600;
+    private boolean backHeldOpened;
+    private final Runnable backHeld = this::onBackHeld;
+
+    private void onBackHeld() {
+        backHeldOpened = true;
+        game.menuActions.openPalette(true, true);
+    }
+
     private boolean handleRemoteMenuKey(KeyEvent event) {
         if (!ControllerHandler.isRemoteControlEvent(event)) return false;
         int key = event.getKeyCode();
         if (key != KeyEvent.KEYCODE_BACK && key != KeyEvent.KEYCODE_MENU) return false;
+        if (key == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            backHeldOpened = false;
+            shortcutRelease.removeCallbacks(backHeld);
+            if (game.connected) shortcutRelease.postDelayed(backHeld, BACK_HOLD_MS);
+        }
         // These are local navigation on a TV remote, even while PC input is captured.
-        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
-            if (key == KeyEvent.KEYCODE_BACK) game.onBack(true);
-            else game.showStreamMenuFromController();
+        if (event.getAction() == KeyEvent.ACTION_UP) {
+            boolean held = false;
+            if (key == KeyEvent.KEYCODE_BACK) {
+                shortcutRelease.removeCallbacks(backHeld);
+                held = backHeldOpened;
+                backHeldOpened = false;
+            }
+            if (!event.isCanceled() && !held) {
+                if (key == KeyEvent.KEYCODE_BACK) game.onBack(true);
+                else game.showStreamMenuFromController();
+            }
         }
         return true;
     }
@@ -821,6 +899,9 @@ final class GameKeyboardInput {
         game.modifierFlags = 0;
         specialKeyCode = KeyEvent.KEYCODE_UNKNOWN;
         waitingForAllModifiersUp = false;
+        specialHotkey = null;
+        specialPalette = false;
+        shortcutRelease.removeCallbacks(backHeld);
         game.getWindow().getDecorView().removeCallbacks(game.toggleGrab);
     }
 }

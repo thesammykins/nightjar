@@ -318,6 +318,7 @@ final class SettingRules {
     static final String MOUSE_NAV_BUTTONS = "checkbox_mouse_nav_buttons";
     static final String LOCAL_MOUSE_CURSOR = "checkbox_local_mouse_cursor";
     static final String BACK_AS_META = "checkbox_back_as_meta";
+    static final String CTRL_K_PALETTE = PreferenceConfiguration.CTRL_K_PALETTE_PREF_STRING;
     static final String IGDB_SECRET = "game_info_igdb_client_secret";
     static final String OVERLAY_POSITION = "performance_overlay_position";
     static final String OVERLAY_OPACITY = PreferenceConfiguration.OVERLAY_OPACITY_PREF_STRING;
@@ -338,7 +339,7 @@ final class SettingRules {
             TRACKPAD_SPEED, LOCAL_CURSOR_SPEED, ACCELERATION_CURVE,
             MOMENTUM_GLIDE, TRACKPAD_AREA, FINGER_TAPS, FINGER_TAP_ON_CANCEL, PINCH_TO_ZOOM, TRACKPAD_SENSITIVITY_X, TRACKPAD_SENSITIVITY_Y, TRACKPAD_SWAP_AXIS, NATIVE_TOUCHPAD,
             STYLUS_BUTTON_PRIMARY, STYLUS_BUTTON_SECONDARY, STYLUS_BUTTON_TERTIARY, STYLUS_BUTTON_TAIL,
-            BACK_AS_META, OVERLAY_POSITION, OVERLAY_OPACITY, SCREEN2_RESOLUTION, IGDB_SECRET);
+            BACK_AS_META, CTRL_K_PALETTE, OVERLAY_POSITION, OVERLAY_OPACITY, SCREEN2_RESOLUTION, IGDB_SECRET);
 
     /**
      * Rows always shown, because the stream menu or a PC's, game's or profile's settings can make them act: Automatic
@@ -398,6 +399,7 @@ final class SettingRules {
             case STYLUS_BUTTON_TAIL:
                 return devices.stylus();
             case BACK_AS_META:
+            case CTRL_K_PALETTE:
                 return devices.keyboard();
             case OVERLAY_POSITION:
             case OVERLAY_OPACITY:
@@ -455,6 +457,7 @@ final class SettingRules {
             case STYLUS_BUTTON_TAIL:
                 return context.getString(R.string.tag_unused_no_stylus);
             case BACK_AS_META:
+            case CTRL_K_PALETTE:
                 return context.getString(R.string.tag_unused_no_keyboard);
             case OVERLAY_POSITION:
             case OVERLAY_OPACITY:

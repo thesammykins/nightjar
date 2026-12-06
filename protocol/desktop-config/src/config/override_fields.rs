@@ -152,6 +152,8 @@ settings_fields!(
     plain theme,
     plain reduce_motion,
     plain language,
+    plain palette_style,
+    plain mac_key_names,
     ;
     bool hdr,
     bool hdr_desktop_brightness,
@@ -195,6 +197,7 @@ settings_fields!(
     bool internet_play,
     bool usb_forwarding,
     bool clipboard_sync,
+    bool ctrl_k_palette,
     bool keyboard_follows_text_fields,
     bool dual_screen,
     bool auto_reconnect,

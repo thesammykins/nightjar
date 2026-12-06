@@ -187,10 +187,65 @@ final class GameMenuActions {
                 hostActions.nativeMenuController(), menuShortcuts, menuSession);
         streamMenuSheet.sheet().setMenuCombo(com.limelight.nvstream.jni.NightjarInputJni.menuComboMask(
                 game.prefConfig.gamepadMenuCombo, game.prefConfig.gamepadQuitCombo));
+        com.limelight.ui.StreamMenu menu = streamMenuSheet;
+        if (paletteInControlCenter()) {
+            menu.setPaletteSearch(GamePalette.entries(game), entry -> {
+                game.streamMenuAction = entry.run;
+                menu.sheet().dismiss();
+            });
+            menu.setOpenPalette(menu::focusSearch);
+        } else {
+            // A controller reaches the palette from the Shortcuts page: the Control Center closes and the palette opens.
+            menu.setOpenPalette(() -> {
+                game.streamMenuAction = () -> openPalette(true, false);
+                menu.sheet().dismiss();
+            });
+        }
         showStreamDialog(streamMenuSheet.sheet());
         if (byController) streamMenuSheet.sheet().focusFirstActionFromController();
         hostActions.refreshHostAudio();
         hostActions.quickSuspend.refresh();
+    }
+
+    private boolean paletteInControlCenter() {
+        return "control_center".equals(game.prefConfig.paletteStyle);
+    }
+
+    // The command palette while it is open over the stream.
+    private com.limelight.ui.CommandPalette palette;
+
+    /** The palette's hotkey: opens the command palette, or closes it while it is open. */
+    void togglePalette(boolean byController) {
+        if (palette != null && palette.isShowing()) {
+            palette.dismiss();
+            return;
+        }
+        openPalette(byController, false);
+    }
+
+    /**
+     * Opens the command palette as its style says: over the stream, or as the Control Center with its search focused.
+     * {@code byBackHold} when a held Back opened it, whose release must not close it again.
+     */
+    void openPalette(boolean byController, boolean byBackHold) {
+        if (!game.foreground || !game.connected || game.streamMenu != null) return;
+        if (paletteInControlCenter()) {
+            showStreamMenu(byController);
+            if (streamMenuSheet != null) streamMenuSheet.focusSearch();
+            return;
+        }
+        game.overlays.dismissStreamMenuHint(true);
+        com.limelight.ui.CommandPalette[] opened = new com.limelight.ui.CommandPalette[1];
+        opened[0] = new com.limelight.ui.CommandPalette(game, GamePalette.entries(game), entry -> {
+            // Like every menu action, it runs once the palette has closed and the stream has focus again.
+            game.streamMenuAction = entry.run;
+            opened[0].dismiss();
+        }, game.keyboardInput::opensPalette);
+        if (byBackHold) opened[0].swallowBackRelease();
+        palette = opened[0];
+        showStreamDialog(palette, () -> {
+            if (palette == opened[0]) palette = null;
+        });
     }
 
     // The stream's size or rate changed: a menu left open names the new ones in its header. UI thread.

@@ -36,6 +36,7 @@ pub mod mdns;
 pub mod mic_route;
 pub mod open_play;
 pub mod overlay;
+pub mod palette;
 pub mod party_audio;
 pub mod permissions;
 pub mod pin;

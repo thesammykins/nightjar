@@ -577,7 +577,7 @@ impl Host<'_> {
                 }
             }
             "help" => {
-                if menu_style::action(ui, Icon::Help, tr("Shortcuts & help"), Some(shortcuts::Action::StreamShortcuts)).clicked() {
+                if menu_style::action(ui, Icon::Help, tr("Shortcuts & help"), None).clicked() {
                     s.shortcut_sheet = Some(stream::Sheet::FromMenu);
                     ctx.memory_mut(|m| m.surrender_focus(m.focused().unwrap_or(egui::Id::NULL)));
                 }

@@ -273,6 +273,40 @@ public final class StreamMenuModel {
         }
     }
 
+    /**
+     * The command palette's rows for {@code query}: places in {@code ids}/{@code labels}/{@code keywords}, best first
+     * (nightjar-policy's palette::rank). With no query the {@code recent} ids come first, then the rest in order.
+     */
+    public static int[] paletteRank(String query, List<String> ids, List<String> labels, List<String> keywords,
+                                    List<String> recent) throws Refused {
+        try {
+            JSONArray candidates = new JSONArray();
+            for (int i = 0; i < ids.size(); i++) {
+                candidates.put(new JSONObject().put("id", ids.get(i)).put("label", labels.get(i)).put("keywords", keywords.get(i)));
+            }
+            JSONArray answer = (JSONArray) ask(op("palette_rank").put("query", query).put("candidates", candidates)
+                    .put("recent", array(recent.toArray(new String[0]))));
+            int[] order = new int[answer.length()];
+            for (int i = 0; i < order.length; i++) order[i] = answer.getInt(i);
+            return order;
+        } catch (JSONException | ClassCastException e) {
+            throw new Refused("invalid", "unreadable palette rank: " + e.getMessage());
+        }
+    }
+
+    /** The palette's recent list after {@code id} ran (nightjar-policy's palette::remember). */
+    public static List<String> paletteRemember(List<String> recent, String id) throws Refused {
+        try {
+            String[] ids = strings((JSONArray) ask(op("palette_remember").put("recent", array(recent.toArray(new String[0])))
+                    .put("id", id)));
+            List<String> list = new ArrayList<>();
+            Collections.addAll(list, ids);
+            return list;
+        } catch (JSONException | ClassCastException e) {
+            throw new Refused("invalid", "unreadable palette recent: " + e.getMessage());
+        }
+    }
+
     /** The model's id for the grid's Add tile, as {@link #labels} names it. */
     public static final String ADD = "add";
 

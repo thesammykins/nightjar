@@ -7,10 +7,11 @@ use std::io::Read;
 use std::path::Path;
 use std::sync::OnceLock;
 
-use crate::config::GamepadQuitCombo;
+use crate::config::{GamepadQuitCombo, MacKeyNames};
 use crate::gamepad_types::{quit_mask, sdl_button_index};
 use crate::strings::{en, tr, trf};
 
+pub use nightjar_policy::palette::{self, KeyNames};
 pub use nightjar_policy::shortcuts::{key_code, Shortcut, ShortcutError, Shortcuts, HOLD_MS, MAX_BYTES};
 use nightjar_policy::shortcuts::{self as policy, Bound, Client, HotkeyBindings, HotkeyError};
 
@@ -134,7 +135,7 @@ impl Action {
             Self::NextTab => en("Next tab"),
             Self::Screenshot => en("Save a screenshot"),
             Self::StreamControls => en("Control Center"),
-            Self::StreamShortcuts => en("Shortcuts & help"),
+            Self::StreamShortcuts => en("Command palette"),
             Self::Disconnect => en("Disconnect"),
             Self::Capture => en("Release or capture input"),
             Self::MouseMode => en("Switch mouse mode"),
@@ -186,6 +187,7 @@ impl Scope {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
     Tab,
+    K,
     N,
     F,
     F1,
@@ -210,6 +212,7 @@ impl Key {
     pub fn cap(self) -> Cow<'static, str> {
         Cow::Borrowed(match self {
             Key::Tab => "Tab",
+            Key::K => "K",
             Key::N => "N",
             Key::F => "F",
             Key::F1 => "F1",
@@ -271,6 +274,34 @@ fn capital(character: char) -> String {
     }
 }
 
+/// Whether a Mac names its keys with symbols (the Key names setting) rather than words.
+static MAC_SYMBOLS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Follows the Key names setting, at start and whenever it changes. Only a Mac reads it.
+pub fn set_mac_key_names(names: MacKeyNames) {
+    MAC_SYMBOLS.store(names == MacKeyNames::Symbols, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether Ctrl+K opens the command palette in a stream (the setting; a Mac's ⌘K always does).
+static CTRL_K_PALETTE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Follows "Ctrl+K opens the command palette", at start and whenever it changes.
+pub fn set_ctrl_k_palette(on: bool) {
+    CTRL_K_PALETTE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether K with these modifiers held (and nothing else) opens the command palette in a stream
+/// ([`palette::k_opens`]): ⌘K on a Mac, Ctrl+K elsewhere while its setting is on.
+pub fn k_opens_palette(command: bool, ctrl: bool) -> bool {
+    palette::k_opens(cfg!(target_os = "macos"), CTRL_K_PALETTE.load(std::sync::atomic::Ordering::Relaxed), command, ctrl)
+}
+
+/// How this device names the keys of Nightjar's own chords: a PC's names on Windows and Linux, a
+/// Mac's words or symbols on macOS. Chords sent to the PC keep the PC's names everywhere.
+pub fn key_names() -> KeyNames {
+    KeyNames::of(cfg!(target_os = "macos"), MAC_SYMBOLS.load(std::sync::atomic::Ordering::Relaxed))
+}
+
 /// Modifiers held with a key, then the key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Chord {
@@ -312,7 +343,7 @@ impl Chord {
 
     /// Whether the chord types a character into a text field: a printable key without Ctrl or Alt.
     pub fn types(self) -> bool {
-        !self.ctrl && !self.alt && matches!(self.key, Key::N | Key::F
+        !self.ctrl && !self.alt && matches!(self.key, Key::K | Key::N | Key::F
             | Key::Question | Key::Plus | Key::Minus | Key::Zero)
     }
 
@@ -328,31 +359,51 @@ impl Chord {
         }
     }
 
-    /// The names on the keys, left to right, in English (drawn through `tr`), using `Cmd` for
-    /// launcher command chords when `macos` is true.
-    pub fn caps_for(self, macos: bool) -> Vec<Cow<'static, str>> {
-        let mut caps = Vec::with_capacity(4);
-        if self.ctrl {
-            if self.command && macos {
-                caps.push(Cow::Borrowed("Cmd"));
-            } else {
-                caps.push(Cow::Borrowed(en("Ctrl")));
+    /// The names on the keys, left to right, in English (drawn through `tr`), as `names` calls
+    /// them: `Ctrl`, `Alt`, `Shift` on a PC; `Control`, `Option`, `Shift`, `Command` on a Mac, or
+    /// its symbols as one cap (`⌃⌥⇧Q`). A launcher command chord's Ctrl is a Mac's Command.
+    pub fn caps_in(self, names: KeyNames) -> Vec<Cow<'static, str>> {
+        let mut held: Vec<String> = Vec::with_capacity(3);
+        if self.ctrl { held.push(if self.command { palette::COMMAND } else { "CTRL" }.to_string()); }
+        if self.alt { held.push("ALT".to_string()); }
+        if self.shift { held.push("SHIFT".to_string()); }
+        let modifiers = if held.is_empty() { Vec::new() } else { names.caps(&held) };
+        let key = match (names, self.key) {
+            (KeyNames::MacSymbols, Key::Escape | Key::Enter | Key::Tab | Key::Delete) => {
+                let name = match self.key { Key::Escape => "ESC", Key::Enter => "ENTER", Key::Tab => "TAB", _ => "DELETE" };
+                Cow::Owned(names.text(&[name.to_string()]))
             }
+            _ => self.key.cap(),
+        };
+        if names == KeyNames::MacSymbols {
+            return vec![Cow::Owned(format!("{}{key}", modifiers.concat()))];
         }
-        if self.alt { caps.push(Cow::Borrowed("Alt")); }
-        if self.shift { caps.push(Cow::Borrowed(en("Shift"))); }
-        caps.push(self.key.cap());
-        caps
+        // The words a Mac and a PC print on their keys, translated where they are drawn.
+        let english = |word: String| -> Cow<'static, str> {
+            match word.as_str() {
+                "Ctrl" => Cow::Borrowed(en("Ctrl")),
+                "Shift" => Cow::Borrowed(en("Shift")),
+                "Control" => Cow::Borrowed(en("Control")),
+                "Option" => Cow::Borrowed(en("Option")),
+                "Command" => Cow::Borrowed(en("Command")),
+                _ => Cow::Owned(word),
+            }
+        };
+        modifiers.into_iter().map(english).chain([key]).collect()
     }
 
-    /// The names on the keys, left to right, in English (drawn through `tr`).
+    /// The names on the keys, left to right, in English (drawn through `tr`), as this device
+    /// names them ([`key_names`]).
     pub fn caps(self) -> Vec<Cow<'static, str>> {
-        self.caps_for(cfg!(target_os = "macos"))
+        self.caps_in(key_names())
     }
 
     /// The chord as text in the language in use: "Ctrl+Alt+Shift+Q" ("Strg+Alt+Umschalt+Q").
     pub fn text(self) -> String {
-        self.caps().iter().map(|cap| tr(cap)).collect::<Vec<_>>().join("+")
+        let caps = self.caps();
+        // The + key would run into the separator ("Command++"): space the parts out instead.
+        let separator = if caps.len() > 1 && caps.iter().any(|cap| cap == "+") { " + " } else { "+" };
+        caps.iter().map(|cap| tr(cap)).collect::<Vec<_>>().join(separator)
     }
 }
 

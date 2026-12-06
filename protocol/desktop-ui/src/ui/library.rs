@@ -673,6 +673,7 @@ impl Launcher {
         if shown.is_empty() {
             ui.add_space(LIFT);
             ui.label(RichText::new(tr("No games match this filter.")).color(ON_SURFACE_VARIANT));
+            self.search_actions(ui, true, commands);
             return;
         }
         let (columns, width) = grid_up_to(ui.available_width(), self.cover_widest());
@@ -704,6 +705,7 @@ impl Launcher {
                 }
             });
         });
+        self.search_actions(ui, false, commands);
         ui.add_space(space::L);
     }
 

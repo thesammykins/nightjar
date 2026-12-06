@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">命令面板</string>
+    <string name="palette_search_hint">搜尋動作</string>
+    <string name="palette_group_recent">最近</string>
+    <string name="palette_group_stream">串流</string>
+    <string name="palette_group_pc">傳送到電腦</string>
+    <string name="palette_empty">沒有符合「%1$s」的動作。</string>
+
+    <string name="title_palette_style">命令面板顯示位置</string>
+    <string name="summary_palette_style">「串流上方」只開啟命令面板。「控制中心內」開啟控制中心並聚焦搜尋欄。</string>
+    <string-array name="palette_style_names">
+        <item>串流上方</item>
+        <item>控制中心內</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K 開啟命令面板</string>
+    <string name="summary_ctrl_k_palette">串流中按 Ctrl+K 會開啟命令面板，可尋找並執行所有串流動作。如果電腦上的應用程式需要 Ctrl+K，請關閉；Ctrl+Alt+Shift+H 仍可開啟面板。</string>
+</resources>

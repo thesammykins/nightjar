@@ -655,6 +655,22 @@ impl CardSize {
     }
 }
 
+/// Where the command palette shows in a stream (Android's `list_palette_style`).
+pub use nightjar_policy::palette::Style as PaletteStyle;
+
+/// How a Mac names the keys of a chord in the palette, the Control Center and Help: Control and
+/// Option, or the ⌃ and ⌥ of its menus (`nightjar_policy::palette::KeyNames`). Other systems
+/// always name them Ctrl and Alt.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MacKeyNames {
+    Symbols,
+    /// Also what an unknown value reads as; keep it last: serde wants the catch-all there.
+    #[default]
+    #[serde(other)]
+    Words,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ReduceMotion {
     Reduce,

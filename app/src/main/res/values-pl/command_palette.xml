@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Paleta poleceń</string>
+    <string name="palette_search_hint">Szukaj akcji</string>
+    <string name="palette_group_recent">Ostatnie</string>
+    <string name="palette_group_stream">Strumień</string>
+    <string name="palette_group_pc">Wyślij do komputera</string>
+    <string name="palette_empty">Żadna akcja nie pasuje do „%1$s”.</string>
+
+    <string name="title_palette_style">Pokazuj paletę poleceń</string>
+    <string name="summary_palette_style">Nad strumieniem otwiera samą paletę. W Centrum sterowania otwiera Centrum sterowania z aktywnym wyszukiwaniem.</string>
+    <string-array name="palette_style_names">
+        <item>Nad strumieniem</item>
+        <item>W Centrum sterowania</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K otwiera paletę poleceń</string>
+    <string name="summary_ctrl_k_palette">Ctrl+K w strumieniu otwiera paletę, która znajduje i uruchamia każdą akcję strumienia. Wyłącz, jeśli aplikacja na komputerze potrzebuje Ctrl+K; Ctrl+Alt+Shift+H nadal otwiera paletę.</string>
+</resources>

@@ -695,6 +695,7 @@ impl Streaming {
             self.session_page_busy = false;
             self.close_session_page_requested = false;
             self.shortcut_sheet = None;
+            self.palette = None;
             // The menu's own text field takes no more text once it closes.
             // SAFETY: a live window on the main thread.
             unsafe {
@@ -750,12 +751,13 @@ impl Streaming {
         )
     }
 
-    /// Ctrl+Alt+Shift+H, or Shortcuts & help in the stream controls: the shortcut sheet opens over
-    /// the stream (from the controls when they or the Session page are open), and the chord again
-    /// closes it and the controls. It draws only while shown, like the controls.
-    pub fn toggle_shortcut_sheet(&mut self, window: *mut SDL_Window, pads: &mut Gamepads) {
+    /// The command palette's keys (its hotkey, Ctrl+K or ⌘K): the palette opens over the stream
+    /// (over the controls when they or the Session page are open), and its keys again close it and
+    /// the controls. While it is open the controls' state holds: input is released to it, and keys
+    /// reach it and never the PC. It draws only while shown, like the controls.
+    pub fn toggle_palette(&mut self, window: *mut SDL_Window, pads: &mut Gamepads) {
         let session_page = self.session_page_open.then_some(self.session_page_busy);
-        match sheet_chord(self.menu_visible, self.shortcut_sheet, session_page) {
+        match sheet_chord(self.menu_visible, self.palette, session_page) {
             SheetChord::Stay => {}
             SheetChord::Close => self.toggle_menu(window, pads),
             SheetChord::Open(from) => {
@@ -768,10 +770,59 @@ impl Streaming {
                     self.toggle_menu(window, pads);
                 }
                 if self.menu_visible && !self.session_page_open {
-                    self.shortcut_sheet = Some(from);
+                    self.shortcut_sheet = None;
+                    self.palette = Some(from);
                     self.needs_redraw = true;
                 }
             }
+        }
+    }
+
+    /// Escape or B on the palette: back to the controls it was opened over, or to the game.
+    pub fn close_palette(&mut self, window: *mut SDL_Window, pads: &mut Gamepads) {
+        match self.palette.take() {
+            Some(Sheet::FromChord) => self.toggle_menu(window, pads),
+            Some(Sheet::FromMenu) | None => self.needs_redraw = true,
+        }
+    }
+
+    /// Runs what the palette chose: the palette and the controls close first, so input is captured
+    /// again as the action expects, then the action runs as its hotkey would.
+    pub fn run_from_palette(
+        &mut self,
+        action: crate::shortcuts::Action,
+        window: *mut SDL_Window,
+        pads: &mut Gamepads,
+    ) {
+        self.palette = None;
+        if self.menu_visible {
+            self.toggle_menu(window, pads);
+        }
+        if !self.run_action(action, window, pads) {
+            eprintln!("nightjar: the command palette cannot run {action:?} now");
+        }
+    }
+
+    /// Whether the palette offers an action now: Lock or unlock the mouse mode only while
+    /// automatic mouse mode runs, as its hotkey acts only then.
+    pub fn offers(&self, action: crate::shortcuts::Action) -> bool {
+        action != crate::shortcuts::Action::MouseModeLock || self.automatic_mouse_engaged()
+    }
+
+    /// The state the palette shows beside an action, in the language in use: the overlay and full
+    /// screen on or off, the mouse mode.
+    pub fn action_state(&self, action: crate::shortcuts::Action) -> Option<&'static str> {
+        use crate::shortcuts::Action;
+        let on_off = |on: bool| if on { tr("On") } else { tr("Off") };
+        match action {
+            Action::Overlay => Some(on_off(self.overlay_visible)),
+            Action::Fullscreen => Some(on_off(self.fullscreen)),
+            Action::MouseMode => Some(if self.absolute {
+                tr("Desktop pointer")
+            } else {
+                tr("Captured")
+            }),
+            _ => None,
         }
     }
 

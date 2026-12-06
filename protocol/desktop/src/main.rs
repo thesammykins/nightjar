@@ -442,6 +442,8 @@ fn run(launch: Option<cli::Launch>, started: open_play::Started, link: Option<St
     let display = display_of(window);
     gui.set_refresh(display.refresh_hz);
     shortcuts::set_hotkeys(store.hotkeys());
+    shortcuts::set_mac_key_names(settings.mac_key_names);
+    shortcuts::set_ctrl_k_palette(settings.ctrl_k_palette);
     let mut launcher = Launcher::new(settings.clone(), profiles, store.shortcuts(), display);
     launcher.hdr_display = sdl::display_hdr_capable(window, renderer);
     launcher.profiles.screen = screen_of(window);

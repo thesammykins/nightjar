@@ -15,7 +15,9 @@ import com.limelight.R;
 
 /**
  * The stream's floating menu button: a round glass button that opens the stream menu with one tap and moves
- * when dragged, as the microphone button does. Off unless its setting is on. Where it sits is kept as a
+ * when dragged, as the microphone button does. Held still for {@link #HOLD_MS}, or flicked up at least
+ * {@link #SWIPE_DP} (mostly upward, let go within {@link #FLICK_MS}), it opens the command palette instead, and a flick
+ * leaves the button where it was; every other drag moves it. Off unless its setting is on. Where it sits is kept as a
  * fraction of the stream, in its own preferences file, so it survives rotations and new sessions.
  */
 @SuppressLint("ViewConstructor") // Created by Game for the stream.
@@ -24,6 +26,9 @@ public final class MenuButton extends View {
     public interface Host {
         void open();
 
+        /** Held, or flicked up: the command palette. */
+        default void openPalette() { }
+
         /** The bottom of a row of controls along the top middle, in the frame's pixels, to sit below; NaN for none. */
         float topRowBottom();
     }
@@ -31,13 +36,29 @@ public final class MenuButton extends View {
     static final String PREFS = "menu_button";
     static final String KEY_X = "x", KEY_Y = "y";
     private static final float MARGIN_DP = 12;
+    /** nightjar-policy palette::MENU_BUTTON_HOLD_MS and MENU_BUTTON_SWIPE_DP. */
+    static final long HOLD_MS = 500;
+    static final float SWIPE_DP = 48;
+    /** A flick is let go this soon after the touch; a slower drag up only moves the button. */
+    static final long FLICK_MS = 300;
 
     private final Host host;
     private final SharedPreferences store;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density, slop;
     private float downX, downY, startX, startY;
-    private boolean dragging;
+    private boolean dragging, held;
+    private long downTime;
+    private final Runnable hold = this::onHeld;
+
+    // Held still for HOLD_MS: the palette; the finger's release then does nothing more.
+    private void onHeld() {
+        if (dragging || !isPressed()) return;
+        held = true;
+        setPressed(false);
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        host.openPalette();
+    }
 
     public MenuButton(Context context, Host host) {
         super(context);
@@ -76,6 +97,7 @@ public final class MenuButton extends View {
         if (!shown) {
             setPressed(false);
             dragging = false;
+            removeCallbacks(hold);
         }
         setVisibility(visibility);
     }
@@ -91,6 +113,7 @@ public final class MenuButton extends View {
     @Override
     protected void onDetachedFromWindow() {
         ((View) getParent()).removeOnLayoutChangeListener(relayout);
+        removeCallbacks(hold);
         super.onDetachedFromWindow();
     }
 
@@ -140,12 +163,19 @@ public final class MenuButton extends View {
                 downY = event.getRawY();
                 startX = getTranslationX();
                 startY = getTranslationY();
-                dragging = false;
+                downTime = event.getEventTime();
+                dragging = held = false;
                 setPressed(true);
+                removeCallbacks(hold);
+                postDelayed(hold, HOLD_MS);
                 return true;
             case MotionEvent.ACTION_MOVE: {
+                if (held) return true;
                 float dx = event.getRawX() - downX, dy = event.getRawY() - downY;
-                if (!dragging && Math.hypot(dx, dy) > slop) dragging = true;
+                if (!dragging && Math.hypot(dx, dy) > slop) {
+                    dragging = true;
+                    removeCallbacks(hold);
+                }
                 if (dragging) {
                     View parent = (View) getParent();
                     setTranslationX(MicButton.Placement.clamp(startX + dx, 0, parent.getWidth() - getWidth()));
@@ -155,6 +185,20 @@ public final class MenuButton extends View {
             }
             case MotionEvent.ACTION_UP:
                 setPressed(false);
+                removeCallbacks(hold);
+                if (held) {
+                    held = false;
+                    return true;
+                }
+                if (dragging && isFlickUp(event.getRawX() - downX, event.getRawY() - downY, event.getEventTime() - downTime, density)) {
+                    // The palette, and the button goes back to where it was.
+                    dragging = false;
+                    setTranslationX(startX);
+                    setTranslationY(startY);
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    host.openPalette();
+                    return true;
+                }
                 if (dragging) {
                     View parent = (View) getParent();
                     float half = getWidth() / 2f;
@@ -171,6 +215,8 @@ public final class MenuButton extends View {
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 setPressed(false);
+                removeCallbacks(hold);
+                held = false;
                 boolean moved = dragging;
                 dragging = false;
                 if (moved) place();
@@ -186,6 +232,14 @@ public final class MenuButton extends View {
         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         host.open();
         return true;
+    }
+
+    /**
+     * A flick up opens the palette: at least {@link #SWIPE_DP} up, at most half as far sideways, let go within
+     * {@link #FLICK_MS}. {@code dx} and {@code dy} in pixels, down positive.
+     */
+    static boolean isFlickUp(float dx, float dy, long durationMs, float density) {
+        return -dy >= SWIPE_DP * density && Math.abs(dx) * 2 <= -dy && durationMs <= FLICK_MS;
     }
 
     /** Where the button sits, as plain math so it is tested without a device. */

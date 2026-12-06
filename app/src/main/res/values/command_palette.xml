@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Command palette</string>
+    <string name="palette_search_hint">Search actions</string>
+    <string name="palette_group_recent">Recent</string>
+    <string name="palette_group_stream">Stream</string>
+    <string name="palette_group_pc">Send to the PC</string>
+    <string name="palette_empty">No action matches “%1$s”.</string>
+
+    <string name="title_palette_style">Show the command palette</string>
+    <string name="summary_palette_style">Over the stream opens the palette by itself. In the Control Center opens the Control Center with its search focused.</string>
+    <string-array name="palette_style_names">
+        <item>Over the stream</item>
+        <item>In the Control Center</item>
+    </string-array>
+    <string-array name="palette_style_values" translatable="false">
+        <item>over_stream</item>
+        <item>control_center</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K opens the command palette</string>
+    <string name="summary_ctrl_k_palette">Ctrl+K in a stream opens the palette, which finds and runs every stream action. Turn off when an app on the PC needs Ctrl+K; Ctrl+Alt+Shift+H still opens the palette.</string>
+</resources>

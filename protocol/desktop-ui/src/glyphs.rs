@@ -194,10 +194,11 @@ impl Style {
 
 /// A chord's pieces; `without_nightjar_keys` leaves out Ctrl+Alt+Shift where a heading says them once.
 pub fn chord(chord: Chord, without_nightjar_keys: bool) -> Vec<Piece> {
-    let caps = chord.caps();
-    let skip = if without_nightjar_keys && chord.is_nightjar() { caps.len() - 1 } else { 0 };
+    // Without Ctrl+Alt+Shift, only the key's own cap: a Mac's symbols write the chord as one.
+    let shown = if without_nightjar_keys && chord.is_nightjar() { Chord::key(chord.key) } else { chord };
+    let caps = shown.caps();
     let mut pieces = Vec::new();
-    for cap in &caps[skip..] {
+    for cap in &caps {
         if !pieces.is_empty() { pieces.push(Piece::Plus); }
         pieces.push(Piece::Key(tr(cap.as_ref()).to_owned()));
     }

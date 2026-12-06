@@ -318,6 +318,16 @@ impl App {
                     self.shortcut_file = Some((export, sdl::choose_json_file(self.window, export)));
                 }
             }
+            Command::RunAction(Action::Screenshot) => self.screenshot_requested = true,
+            Command::RunAction(Action::Fullscreen) => {
+                // SAFETY: a live window on the main thread.
+                unsafe {
+                    let fullscreen = SDL_GetWindowFlags(self.window) & SDL_WINDOW_FULLSCREEN != 0;
+                    SDL_SetWindowFullscreenMode(self.window, std::ptr::null());
+                    SDL_SetWindowFullscreen(self.window, !fullscreen);
+                }
+            }
+            Command::RunAction(other) => eprintln!("nightjar: the launcher has no app action {other:?}"),
             Command::OpenLogs => {
                 if let Err(e) = logfile::open_folder() {
                     self.launcher.message(tr("Could not open the logs folder"), e);

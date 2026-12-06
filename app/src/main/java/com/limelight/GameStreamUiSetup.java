@@ -521,6 +521,7 @@ final class GameStreamUiSetup {
         if (MenuButton.offered(game)) {
             game.menuButton = new MenuButton(game, new MenuButton.Host() {
                 @Override public void open() { game.showStreamMenu(); }
+                @Override public void openPalette() { game.menuActions.openPalette(false, false); }
                 @Override public float topRowBottom() {
                     return game.modernController != null && game.prefConfig.onscreenController
                             ? game.modernController.topRowBottom() : Float.NaN;

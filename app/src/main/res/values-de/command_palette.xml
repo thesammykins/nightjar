@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Befehlspalette</string>
+    <string name="palette_search_hint">Aktionen suchen</string>
+    <string name="palette_group_recent">Zuletzt</string>
+    <string name="palette_group_stream">Stream</string>
+    <string name="palette_group_pc">An den PC senden</string>
+    <string name="palette_empty">Keine Aktion passt zu „%1$s“.</string>
+
+    <string name="title_palette_style">Befehlspalette anzeigen</string>
+    <string name="summary_palette_style">Über dem Stream öffnet die Palette für sich. Im Kontrollzentrum öffnet das Kontrollzentrum mit fokussierter Suche.</string>
+    <string-array name="palette_style_names">
+        <item>Über dem Stream</item>
+        <item>Im Kontrollzentrum</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Strg+K öffnet die Befehlspalette</string>
+    <string name="summary_ctrl_k_palette">Strg+K öffnet im Stream die Palette, die jede Stream-Aktion findet und ausführt. Schalte es aus, wenn eine App auf dem PC Strg+K braucht; Strg+Alt+Umschalt+H öffnet die Palette weiterhin.</string>
+</resources>

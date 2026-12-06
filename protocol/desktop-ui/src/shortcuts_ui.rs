@@ -7,6 +7,7 @@ pub fn key_egui(key: Key) -> &'static [egui::Key] {
     use egui::Key as E;
     match key {
         Key::Tab => &[E::Tab],
+        Key::K => &[E::K],
         Key::N => &[E::N],
         Key::F => &[E::F],
         Key::F1 => &[E::F1],

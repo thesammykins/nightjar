@@ -412,7 +412,7 @@ Quitting uses the standard Moonlight request, so it works with any compatible ho
 
 ### App navigation
 
-Outside a stream, use D-pad/Tab to navigate and Enter/A to select. Long-press Select or use Menu/Shift+F10 for PC and app actions. **Ctrl+N** on the PCs page adds a PC, **Ctrl+,** opens Settings, **Ctrl+F** searches Settings, **F1** opens Help, and **Esc/B** goes back.
+Outside a stream, use D-pad/Tab to navigate and Enter/A to select. Long-press Select or use Menu/Shift+F10 for PC and app actions. **Ctrl+N** on the PCs page adds a PC, **Ctrl+,** opens Settings, **Ctrl+F** searches Settings, **F1** opens Help, and **Esc/B** goes back. On the desktop, **Ctrl+K** (**⌘K** on a Mac) searches the games and, under them, the launcher's own actions such as Add a PC, Settings and the zoom.
 
 In Settings, Right opens the selected switch's help (Left in RTL). TV settings put Controls first; choose **Map a button** before capturing a controller mapping. Settings search includes every group, including Advanced; preset chips show the matching preset, Default before you change anything, or Custom.
 
@@ -426,7 +426,7 @@ Both clients take the same stream hotkeys, as Moonlight's desktop client does. *
 | Ctrl+Alt+Shift+Q | Disconnect; the PC app stays running unless it is set to quit when you leave. | Both |
 | Ctrl+Alt+Shift+Z | Release or capture input. | Both |
 | Ctrl+Alt+Shift+S | Show or hide the performance overlay. | Both |
-| Ctrl+Alt+Shift+H | Show the stream's keyboard and controller shortcuts; again, or Esc, closes them. | Desktop |
+| Ctrl+Alt+Shift+H | Open the [command palette](#the-command-palette); again, or Esc, closes it. **Ctrl+K** (**⌘K** on a Mac) opens it too. | Both |
 | Ctrl+Alt+Shift+M | Switch between **Captured** and **Desktop pointer** mouse modes; in **Automatic**, switch to the other mode and lock it. | Both |
 | Ctrl+Alt+Shift+A | In **Automatic** mouse mode, lock the current mode, or return to automatic. Without automatic mode the keys go to the PC. | Both |
 | Ctrl+Alt+Shift+V / Ctrl+Alt+Shift+C | Send this computer's clipboard to the PC / copy the PC's clipboard here. | Desktop |
@@ -454,13 +454,23 @@ On Android, the earlier Ctrl+Alt+Shift+C (cursor) still works while that hotkey 
 
 Nightjar can also pin app shortcuts to the Android launcher. For external game libraries and intent-based shortcuts, see [frontends](FRONTENDS.md).
 
+## The command palette
+
+The command palette finds and runs every stream action that has a hotkey, and the key chords Nightjar sends to the PC, by typing a few letters of its name. Open it with its hotkey (**Ctrl+Alt+Shift+H** by default) or **Ctrl+K**; on a Mac **⌘K** always opens it. Turn off **Ctrl+K opens the command palette** when an app on the PC needs Ctrl+K: the keys then go to the PC.
+
+It lists **Recent** actions first, then **Stream** (the stream hotkeys with their keys as you set them, and the state where there is one, such as the overlay On or Off) and **Send to the PC** (the built-in chords such as Task Manager and your [custom shortcuts](#custom-keyboard-shortcuts)). Arrows, PageUp and PageDown or the D-pad move, Enter or A runs, the pointer picks and clicks, and Esc or B goes back to the stream. A row runs exactly what its hotkey does. While it is open, keys go to it and never to the PC.
+
+**Show the command palette** chooses where it opens: **Over the stream** (the default) as a panel of its own, a sheet from the bottom in a window taller than wide, or **In the Control Center** with its search field focused. On Android it also opens from the menu button swiped up or held, or a three- or four-finger tap set to it.
+
+On a Mac, **Key names** writes keys as **Control+Option+Shift+H** (the default) or as Mac menus do, **⌃⌥⇧H**. Keys sent to the PC keep their Windows names, since the PC is Windows.
+
 ## Nightjar for Windows and Linux
 
-The desktop client takes a keyboard, a mouse, a touchpad and controllers. It has no on-screen controls; those are Android-only by design. A touch screen scrolls the launcher: a finger drag moves its pages, lists and drop-down menus, a tap still clicks, and a drag that ends over a row does not click it. Its settings are listed in the [desktop settings reference](settings.md#nightjar-for-windows-and-linux). Nightjar for macOS uses the same keys with Control and Option in place of Ctrl and Alt (**Control+Option+Shift+Tab** opens the Control Center).
+The desktop client takes a keyboard, a mouse, a touchpad and controllers. It has no on-screen controls; those are Android-only by design. A touch screen scrolls the launcher: a finger drag moves its pages, lists and drop-down menus, a tap still clicks, and a drag that ends over a row does not click it. Its settings are listed in the [desktop settings reference](settings.md#nightjar-for-windows-and-linux). Nightjar for macOS uses the same keys with Control and Option in place of Ctrl and Alt (**Control+Option+Shift+Tab** opens the Control Center), and names them so, or as **⌃⌥⇧** with **Key names** set to symbols; the launcher's Ctrl shortcuts are Command there (**⌘N**, **⌘K**).
 
 | Input | What it does |
 | --- | --- |
-| The [stream hotkeys](#stream-hotkeys) | Control Center, disconnect, input, overlay, shortcuts, mouse mode, clipboard, fullscreen and minimize. **Shortcuts & help** on the Control Center's Quick page lists them with your changes, and Esc or B from there goes back to the Control Center; the chord on the **Session and graphics** page shows the list over the Control Center. |
+| The [stream hotkeys](#stream-hotkeys) | Control Center, disconnect, input, overlay, the [command palette](#the-command-palette), mouse mode, clipboard, fullscreen and minimize. **Shortcuts & help** on the Control Center's Quick page lists them with your changes, and Esc or B from there goes back to the Control Center. |
 | Start+Back on a controller | Open or close the Control Center. With **Back button** on **Control Center**, the controller's Back button opens it alone. |
 | Hold Guide for a second | Open the Control Center (**Hold Guide to open the Control Center** sets the time or turns it off); a short press still goes to the PC as Guide. |
 | The controller menu combo | Open or close the Control Center, Start+Back by default (Start+Select+LB+RB on Android). **Buttons to show/hide the Control Center**, the first row of **Control Center** in Controller settings, chooses another in its place: Select+LB+RB+Y, Start+LB+RB+A, Start+LB+RB+B, LB+RB+X+Y, LB+RB+A+B, or the other platform's default (Start+Select+LB+RB on desktop, Start+Select on Android); on Android, Start+Select chosen there is no longer also Guide for a controller without a Guide button; **Unset** turns it off, and **Reset** sets the default back. Hold Guide and the Back button setting work either way. One combination can't do both: the one chosen to leave the stream isn't offered here, and the one chosen here isn't offered to leave. While another combination is chosen, a button of it pressed alone in the Control Center acts when let go rather than when pressed, and pressed together with another of its buttons does nothing there. |

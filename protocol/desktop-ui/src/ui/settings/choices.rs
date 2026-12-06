@@ -289,6 +289,22 @@ pub(super) fn back_button_name(choice: BackButton) -> &'static str {
     }
 }
 
+/// "Show the command palette" as the list says each choice (English; the caller translates).
+pub(super) fn palette_style_name(style: crate::config::PaletteStyle) -> &'static str {
+    match style {
+        crate::config::PaletteStyle::OverStream => en("Over the stream"),
+        crate::config::PaletteStyle::ControlCenter => en("In the Control Center"),
+    }
+}
+
+/// "Key names" as the list says each choice (English; the caller translates).
+pub(super) fn mac_key_names_name(names: crate::config::MacKeyNames) -> &'static str {
+    match names {
+        crate::config::MacKeyNames::Words => en("Command, Option"),
+        crate::config::MacKeyNames::Symbols => "⌘ ⌥",
+    }
+}
+
 /// "Send system keys" as the list says each choice (English; the caller translates).
 pub(super) fn system_keys_name(choice: SystemKeys) -> &'static str {
     match choice {

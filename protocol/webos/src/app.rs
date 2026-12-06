@@ -1466,7 +1466,8 @@ impl<'a> App<'a> {
             | Command::SetGameInfoKeys(_)
             | Command::WantFacts(_)
             | Command::PinPassed
-            | Command::PinCancelled => {}
+            | Command::PinCancelled
+            | Command::RunAction(_) => {}
             Command::OpenWebUi(url) => self.launcher.message("Open on another device", url),
             Command::Neural { host, game, app } => {
                 // The game page's frame generation row: its panel reads the PC from its own

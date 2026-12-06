@@ -4,9 +4,9 @@
 use super::{
     AnalogScrolling, AudioChannels, CardSize, CodecPreference, DecoderPreference, DisplayOutput,
     ErrorCorrection, FramePacing, GamepadMenuCombo, GamepadQuitCombo, GraphicsCard, HomeGroup, HomeLayout,
-    HomeOrder, HomeSort, HostDisplay, Language, MicEcho, MouseMode, OpenOnStart, OverlayCorner,
-    OverlayMode, PyroWaveDecoder, QualityMode, ReduceMotion, Renderer, Settings, Theme, Upscaling,
-    VideoScaling, WindowMode,
+    HomeOrder, HomeSort, HostDisplay, Language, MacKeyNames, MicEcho, MouseMode, OpenOnStart,
+    OverlayCorner, OverlayMode, PaletteStyle, PyroWaveDecoder, QualityMode, ReduceMotion, Renderer,
+    Settings, Theme, Upscaling, VideoScaling, WindowMode,
 };
 
 pub use nightjar_policy::settings_catalog_gen::{
@@ -101,6 +101,9 @@ pub const DESKTOP_SETTING_KEYS: &[&str] = &[
     "usb_forwarding",
     "usb_auto",
     "clipboard_sync",
+    "ctrl_k_palette",
+    "palette_style",
+    "mac_key_names",
     "keyboard_follows_text_fields",
     "dual_screen",
     "second_screen_width",
@@ -328,6 +331,9 @@ pub(super) fn default_settings() -> Settings {
         usb_forwarding: false,
         usb_auto: Vec::new(),
         clipboard_sync: false,
+        ctrl_k_palette: true,
+        palette_style: PaletteStyle::OverStream,
+        mac_key_names: MacKeyNames::Words,
         keyboard_follows_text_fields: true,
         dual_screen: false,
         second_screen_width: 0,

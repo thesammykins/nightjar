@@ -85,6 +85,31 @@ pub(super) fn draw_controls_sections(
         });
     }
     if !layered {
+        setting_row(ui, s, rows, &["palette_style"], "Show the command palette", "Over the stream opens the palette by itself; In the Control Center opens the Control Center with its search focused. Choose the Control Center to keep everything in one place.", |ui, s| {
+            let current = s.palette_style;
+            Combo::from_id_salt("palette-style").selected_text(tr(palette_style_name(current))).show_ui(ui, |ui| {
+                for each in [crate::config::PaletteStyle::OverStream, crate::config::PaletteStyle::ControlCenter] {
+                    ui.selectable_value(&mut s.palette_style, each, tr(palette_style_name(each)));
+                }
+            }).response
+        });
+        if !cfg!(target_os = "macos") {
+            setting_row(ui, s, rows, &["ctrl_k_palette"], "Ctrl+K opens the command palette", "Ctrl+K in a stream opens the palette, which finds and runs every stream action. Turn off when an app on the PC needs Ctrl+K; the palette's hotkey still opens it.", |ui, s| {
+                toggle(ui, &mut s.ctrl_k_palette)
+            });
+        }
+        if cfg!(target_os = "macos") {
+            setting_row(ui, s, rows, &["mac_key_names"], "Key names", "How Nightjar writes its keys: Control and Option, or the ⌃ and ⌥ of Mac menus. Keys sent to the PC keep their Windows names.", |ui, s| {
+                let current = s.mac_key_names;
+                Combo::from_id_salt("mac-key-names").selected_text(tr(mac_key_names_name(current))).show_ui(ui, |ui| {
+                    for each in [crate::config::MacKeyNames::Words, crate::config::MacKeyNames::Symbols] {
+                        ui.selectable_value(&mut s.mac_key_names, each, tr(mac_key_names_name(each)));
+                    }
+                }).response
+            });
+        }
+    }
+    if !layered {
         rows.action("keyboard_shortcuts");
         setting_row(ui, s, rows, &[], "Keyboard shortcuts", "Custom key combos (such as Alt+F4) available as one-tap tiles inside the Control Center.", |ui, _| {
             let shortcuts = quiet_button(ui, "Change");

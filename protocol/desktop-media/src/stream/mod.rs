@@ -518,12 +518,14 @@ pub struct Streaming {
     pub session_page_open: bool,
     /// Whether the UI's Session page has an active request in flight (keeps the page/menu open).
     pub session_page_busy: bool,
-    /// Set by Ctrl+Alt+Shift+H when the Session page is open so the UI shell closes it first.
+    /// Set by the command palette's keys when the Session page is open so the UI shell closes it first.
     pub close_session_page_requested: bool,
     /// Quit game was confirmed on a PC without the native API: leaving quits the game too.
     pub quit_on_leave: bool,
     /// The shortcut sheet over the stream controls, and how it was opened.
     pub shortcut_sheet: Option<Sheet>,
+    /// The command palette, and how it was opened: by its keys over the game, or over the controls.
+    pub palette: Option<Sheet>,
     keys_down: HashSet<u16>,
     /// A shortcut's chord held on the PC, and when it goes up.
     shortcut_held: Option<(crate::shortcuts_runtime::Held, Instant)>,

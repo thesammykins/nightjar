@@ -515,143 +515,10 @@ impl Streaming {
         }
         // Nightjar's own chords (shortcuts.rs, the list the help shows); every other key goes to the PC.
         if k.down {
-            use crate::shortcuts::{Action, Scope};
-            use crate::shortcuts_runtime::key_action;
-            match key_action(Scope::Stream, k.scancode, k.r#mod) {
-                Some(Action::StreamControls) => {
-                    self.toggle_menu(window, pads);
-                    return;
-                }
-                Some(Action::StreamShortcuts) => {
-                    self.toggle_shortcut_sheet(window, pads);
-                    return;
-                }
-                Some(Action::FetchClipboard) => {
-                    self.clipboard(false);
-                    return;
-                }
-                Some(Action::SendClipboard) => {
-                    self.clipboard(true);
-                    return;
-                }
-                Some(Action::Disconnect) => {
-                    self.exit = Some(Exit::User);
-                    return;
-                }
-                Some(Action::Capture) => {
-                    let on = !self.captured;
-                    self.raise_all_keys();
-                    self.set_capture(window, on);
-                    let release = crate::shortcuts::chord_for(Scope::Stream, Action::Capture).map(crate::shortcuts::Chord::text);
-                    self.show_toast(match (on, release) {
-                        (true, Some(keys)) => trf("Input captured. {} releases it.", &[&keys]),
-                        (true, None) => tr("Input captured.").to_owned(),
-                        (false, _) => tr("Input released. Click the stream to capture it.").to_owned(),
-                    });
-                    return;
-                }
-                Some(Action::Overlay) => {
-                    self.overlay_visible = !self.overlay_visible;
-                    self.needs_redraw = true;
-                    return;
-                }
-                Some(Action::MouseMode) => {
-                    use nightjar_policy::cursor_mode::Mode;
-                    // Wherever automatic mouse mode can run on this stream: the other mode,
-                    // locked, from now on (before the PC's first state too).
-                    if let Some(mode) = self.switch_mouse_lock(window) {
-                        self.show_toast(if mode == Mode::Absolute {
-                            tr("Mouse: desktop pointer, locked")
-                        } else {
-                            tr("Mouse: captured, locked")
-                        });
-                        return;
-                    }
-                    // Where it cannot, as it always has.
-                    self.absolute = !self.absolute;
-                    let on = self.captured;
-                    self.set_capture(window, false);
-                    self.set_capture(window, on);
-                    self.show_toast(if self.absolute {
-                        tr("Mouse: desktop pointer")
-                    } else {
-                        tr("Mouse: captured for games")
-                    });
-                    return;
-                }
-                // While automatic mouse mode runs: its mode locked, or automatic again. Otherwise
-                // the chord is the PC's.
-                Some(Action::MouseModeLock) if self.automatic_mouse_engaged() => {
-                    use nightjar_policy::cursor_mode::{Mode, Source};
-                    if let Some(decision) = self.toggle_mouse_lock(window) {
-                        self.show_toast(match (decision.source, decision.mode) {
-                            (Source::Locked, Mode::Absolute) => tr("Mouse: desktop pointer, locked"),
-                            (Source::Locked, _) => tr("Mouse: captured, locked"),
-                            _ => tr("Mouse: automatic"),
-                        });
-                    }
-                    return;
-                }
-                Some(Action::Fullscreen) => {
-                    // SAFETY: a live window on the main thread.
-                    unsafe {
-                        let fullscreen = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN != 0;
-                        if fullscreen {
-                            SDL_SetWindowFullscreenMode(window, std::ptr::null());
-                            SDL_SetWindowFullscreen(window, false);
-                        } else {
-                            let exclusive = self.settings.window_mode
-                                == crate::config::WindowMode::Fullscreen
-                                && !crate::handheld::gamescope()
-                                && !crate::kms::active();
-                            if exclusive {
-                                let id = SDL_GetDisplayForWindow(window);
-                                let mut mode: SDL_DisplayMode = std::mem::zeroed();
-                                let refresh_hz = if self.plan.vrr {
-                                    let mut count = 0;
-                                    let modes = SDL_GetFullscreenDisplayModes(id, &mut count);
-                                    let mut top = 0.0f32;
-                                    if !modes.is_null() {
-                                        for i in 0..count.max(0) as usize {
-                                            if let Some(m) = (*modes.add(i)).as_ref() {
-                                                top = top.max(m.refresh_rate);
-                                            }
-                                        }
-                                        SDL_free(modes.cast());
-                                    }
-                                    if top > 0.0 { top } else { self.facts.fps as f32 }
-                                } else {
-                                    self.facts.fps as f32
-                                };
-                                if SDL_GetClosestFullscreenDisplayMode(
-                                    id,
-                                    self.facts.width,
-                                    self.facts.height,
-                                    refresh_hz,
-                                    true,
-                                    &mut mode,
-                                ) {
-                                    SDL_SetWindowFullscreenMode(window, &mode);
-                                } else {
-                                    SDL_SetWindowFullscreenMode(window, std::ptr::null());
-                                }
-                            } else {
-                                SDL_SetWindowFullscreenMode(window, std::ptr::null());
-                            }
-                            SDL_SetWindowFullscreen(window, true);
-                        }
-                    }
-                    self.raise_all_keys();
-                    return;
-                }
-                Some(Action::Minimize) => {
-                    self.raise_all_keys();
-                    // SAFETY: a live window.
-                    unsafe { SDL_MinimizeWindow(window) };
-                    return;
-                }
-                // F12 is the main loop's (a screenshot); the rest are the launcher's.
-                _ => {}
+            if let Some(action) = crate::shortcuts_runtime::key_action(crate::shortcuts::Scope::Stream, k.scancode, k.r#mod)
+                && self.run_action(action, window, pads)
+            {
+                return;
             }
             // Enter and Escape on the launch curtain, while it is down.
             if self.curtain_press(launch_curtain::key_press(k.scancode), pads) {
@@ -676,6 +543,138 @@ impl Streaming {
         self.session.input(|q| {
             let _ = q.send_keyboard(0x8000 | code, k.down, modifiers, flags);
         });
+    }
+
+    /// Does a stream action: what its hotkey does, and what the command palette runs. False when it
+    /// is not the stream's to do now (F12 is the main loop's screenshot, the rest the launcher's;
+    /// Lock or unlock the mouse mode without automatic mouse mode), so its key goes to the PC.
+    pub fn run_action(&mut self, action: crate::shortcuts::Action, window: *mut SDL_Window, pads: &mut Gamepads) -> bool {
+        use crate::shortcuts::{Action, Scope};
+        match action {
+            Action::StreamControls => {
+                self.toggle_menu(window, pads);
+            }
+            Action::StreamShortcuts => {
+                self.toggle_palette(window, pads);
+            }
+            Action::FetchClipboard => {
+                self.clipboard(false);
+            }
+            Action::SendClipboard => {
+                self.clipboard(true);
+            }
+            Action::Disconnect => {
+                self.exit = Some(Exit::User);
+            }
+            Action::Capture => {
+                let on = !self.captured;
+                self.raise_all_keys();
+                self.set_capture(window, on);
+                let release = crate::shortcuts::chord_for(Scope::Stream, Action::Capture).map(crate::shortcuts::Chord::text);
+                self.show_toast(match (on, release) {
+                    (true, Some(keys)) => trf("Input captured. {} releases it.", &[&keys]),
+                    (true, None) => tr("Input captured.").to_owned(),
+                    (false, _) => tr("Input released. Click the stream to capture it.").to_owned(),
+                });
+            }
+            Action::Overlay => {
+                self.overlay_visible = !self.overlay_visible;
+                self.needs_redraw = true;
+            }
+            Action::MouseMode => {
+                use nightjar_policy::cursor_mode::Mode;
+                // Wherever automatic mouse mode can run on this stream: the other mode,
+                // locked, from now on (before the PC's first state too).
+                if let Some(mode) = self.switch_mouse_lock(window) {
+                    self.show_toast(if mode == Mode::Absolute {
+                        tr("Mouse: desktop pointer, locked")
+                    } else {
+                        tr("Mouse: captured, locked")
+                    });
+                    return true;
+                }
+                // Where it cannot, as it always has.
+                self.absolute = !self.absolute;
+                let on = self.captured;
+                self.set_capture(window, false);
+                self.set_capture(window, on);
+                self.show_toast(if self.absolute {
+                    tr("Mouse: desktop pointer")
+                } else {
+                    tr("Mouse: captured for games")
+                });
+            }
+            // While automatic mouse mode runs: its mode locked, or automatic again. Otherwise
+            // the chord is the PC's.
+            Action::MouseModeLock if self.automatic_mouse_engaged() => {
+                use nightjar_policy::cursor_mode::{Mode, Source};
+                if let Some(decision) = self.toggle_mouse_lock(window) {
+                    self.show_toast(match (decision.source, decision.mode) {
+                        (Source::Locked, Mode::Absolute) => tr("Mouse: desktop pointer, locked"),
+                        (Source::Locked, _) => tr("Mouse: captured, locked"),
+                        _ => tr("Mouse: automatic"),
+                    });
+                }
+            }
+            Action::Fullscreen => {
+                // SAFETY: a live window on the main thread.
+                unsafe {
+                    let fullscreen = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN != 0;
+                    if fullscreen {
+                        SDL_SetWindowFullscreenMode(window, std::ptr::null());
+                        SDL_SetWindowFullscreen(window, false);
+                    } else {
+                        let exclusive = self.settings.window_mode
+                            == crate::config::WindowMode::Fullscreen
+                            && !crate::handheld::gamescope()
+                            && !crate::kms::active();
+                        if exclusive {
+                            let id = SDL_GetDisplayForWindow(window);
+                            let mut mode: SDL_DisplayMode = std::mem::zeroed();
+                            let refresh_hz = if self.plan.vrr {
+                                let mut count = 0;
+                                let modes = SDL_GetFullscreenDisplayModes(id, &mut count);
+                                let mut top = 0.0f32;
+                                if !modes.is_null() {
+                                    for i in 0..count.max(0) as usize {
+                                        if let Some(m) = (*modes.add(i)).as_ref() {
+                                            top = top.max(m.refresh_rate);
+                                        }
+                                    }
+                                    SDL_free(modes.cast());
+                                }
+                                if top > 0.0 { top } else { self.facts.fps as f32 }
+                            } else {
+                                self.facts.fps as f32
+                            };
+                            if SDL_GetClosestFullscreenDisplayMode(
+                                id,
+                                self.facts.width,
+                                self.facts.height,
+                                refresh_hz,
+                                true,
+                                &mut mode,
+                            ) {
+                                SDL_SetWindowFullscreenMode(window, &mode);
+                            } else {
+                                SDL_SetWindowFullscreenMode(window, std::ptr::null());
+                            }
+                        } else {
+                            SDL_SetWindowFullscreenMode(window, std::ptr::null());
+                        }
+                        SDL_SetWindowFullscreen(window, true);
+                    }
+                }
+                self.raise_all_keys();
+            }
+            Action::Minimize => {
+                self.raise_all_keys();
+                // SAFETY: a live window.
+                unsafe { SDL_MinimizeWindow(window) };
+            }
+            _ => return false,
+        }
+        true
     }
 
     /// Text from SDL text input: only what a touch keyboard typed goes to the PC, as UTF-8.

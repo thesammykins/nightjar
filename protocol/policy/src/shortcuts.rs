@@ -421,7 +421,9 @@ const NIGHTJAR: [&str; 3] = ["CTRL", "ALT", "SHIFT"];
 /// (menu) gave way to the mouse mode.
 pub const HOTKEYS: &[Hotkey] = &[
     Hotkey { old: &[(Client::Android, &["CTRL", "ALT", "SHIFT", "M"])], ..hotkey("stream_menu", On::Both, &["CTRL", "ALT", "SHIFT", "TAB"]) },
-    hotkey("help", On::Only(Client::Desktop), &["CTRL", "ALT", "SHIFT", "H"]),
+    // The command palette (crate::palette). Desktop Nightjar named it "Shortcuts & help" before;
+    // the ID stays, so a changed chord keeps working.
+    hotkey("help", On::Both, &["CTRL", "ALT", "SHIFT", "H"]),
     hotkey("quit", On::Both, &["CTRL", "ALT", "SHIFT", "Q"]),
     hotkey("capture", On::Both, &["CTRL", "ALT", "SHIFT", "Z"]),
     hotkey("mouse_mode", On::Both, &["CTRL", "ALT", "SHIFT", "M"]),

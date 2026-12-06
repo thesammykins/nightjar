@@ -226,6 +226,16 @@ pub struct Settings {
     /// here, as text, with a Rubylight PC that allows this device its clipboard (0x5508,
     /// stream/clipboard_sync.rs). Off by default.
     pub clipboard_sync: bool,
+    /// "Ctrl+K opens the command palette" (Android's `checkbox_ctrl_k_palette`): in a stream,
+    /// Ctrl+K opens the palette instead of reaching the PC (`nightjar_policy::palette::k_opens`).
+    /// A Mac's ⌘K always opens it. On by default.
+    pub ctrl_k_palette: bool,
+    /// Where the stream's command palette shows (Android's `list_palette_style`): over the stream
+    /// by itself, or as the Control Center with its search focused. Over the stream by default.
+    pub palette_style: PaletteStyle,
+    /// How a Mac names a chord's keys: Control and Option, or ⌃ and ⌥. Words by default; other
+    /// systems name them Ctrl and Alt whatever this says.
+    pub mac_key_names: MacKeyNames,
     /// "Keyboard follows text fields" (Android's `checkbox_keyboard_follows_text_fields`): a PC that
     /// reports its text fields (0x553B) is asked to, so the on-screen keyboard opens and closes
     /// with them where SDL has one (stream/text_field.rs). On by default.

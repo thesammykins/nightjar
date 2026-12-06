@@ -2,15 +2,12 @@
 
 use super::*;
 
-fn search_shortcut_label() -> &'static str {
-    #[cfg(target_os = "macos")]
-    {
-        "⌘K"
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        "Ctrl K"
-    }
+/// The search's keys, compact on the capsule: ⌘K on a Mac whatever its key names (Command K would
+/// crowd the word Search), Ctrl K elsewhere.
+fn search_shortcut_label() -> String {
+    use crate::shortcuts::{Chord, Key, KeyNames};
+    let names = if cfg!(target_os = "macos") { KeyNames::MacSymbols } else { KeyNames::Pc };
+    Chord::command(Key::K).caps_in(names).iter().map(|cap| tr(cap)).collect::<Vec<_>>().join(" ")
 }
 
 impl Launcher {
@@ -103,7 +100,7 @@ impl Launcher {
             );
             let keycap = search_shortcut_label();
             let keys = ui.painter().layout_no_wrap(
-                keycap.to_owned(),
+                keycap,
                 regular(t::TYPE_CAPTION_SIZE),
                 ink.gamma_multiply(0.75),
             );

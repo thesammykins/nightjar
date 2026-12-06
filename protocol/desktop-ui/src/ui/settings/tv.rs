@@ -39,6 +39,9 @@ const HIDDEN: &[&str] = &[
     // Mouse & keyboard (Mouse mode and Send system keys apply on webOS TVs too)
     "keyboard_follows_text_fields",
     "clipboard_sync",
+    "palette_style",
+    "ctrl_k_palette",
+    "mac_key_names",
     "mouse_speed",
     "mouse_nav_buttons",
     "native_touchpad",

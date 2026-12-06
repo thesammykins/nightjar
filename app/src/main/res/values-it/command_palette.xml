@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Tavolozza comandi</string>
+    <string name="palette_search_hint">Cerca azioni</string>
+    <string name="palette_group_recent">Recenti</string>
+    <string name="palette_group_stream">Stream</string>
+    <string name="palette_group_pc">Invia al PC</string>
+    <string name="palette_empty">Nessuna azione corrisponde a «%1$s».</string>
+
+    <string name="title_palette_style">Mostra la tavolozza comandi</string>
+    <string name="summary_palette_style">Sopra lo stream apre la tavolozza da sola. Nel Centro di controllo apre il Centro di controllo con la ricerca attiva.</string>
+    <string-array name="palette_style_names">
+        <item>Sopra lo stream</item>
+        <item>Nel Centro di controllo</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K apre la tavolozza comandi</string>
+    <string name="summary_ctrl_k_palette">Ctrl+K durante uno stream apre la tavolozza, che trova ed esegue ogni azione dello stream. Disattivalo se un\'app sul PC usa Ctrl+K; Ctrl+Alt+Maiusc+H apre comunque la tavolozza.</string>
+</resources>

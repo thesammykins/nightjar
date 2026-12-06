@@ -1,7 +1,7 @@
 //! What egui draws over the picture: the launch curtain while the game starts (`ui::launch_curtain`),
 //! the stream's HUD (the statistics capsule, the toasts and the prompts of a stream without a
-//! picture, `ui::stream_hud`), the Session and graphics page, the sheet of shortcuts, and the
-//! Control Center (`control_center.rs` hosts it).
+//! picture, `ui::stream_hud`), the Session and graphics page, the sheet of shortcuts, the command
+//! palette (`palette.rs` hosts it) and the Control Center (`control_center.rs` hosts it).
 
 use super::*;
 
@@ -142,6 +142,10 @@ pub(crate) struct StreamOverlay {
     /// Launcher UI zoom and Control Center scale in percent (0 = Auto), synced from launcher settings.
     pub(crate) ui_zoom: u32,
     pub(crate) control_center_scale: u32,
+    /// The command palette's field, selection and recent actions (`palette.rs`).
+    pub(crate) palette: nightjar_desktop_ui::ui::command_palette::State,
+    /// Where the palette shows, synced from the launcher's settings.
+    pub(crate) palette_style: nightjar_policy::palette::Style,
 }
 
 impl StreamOverlay {
@@ -338,7 +342,10 @@ pub(crate) fn draw_overlay(gui: &mut Gui, window: *mut SDL_Window, renderer: *mu
                 session_ui::Outcome::Disconnect | session_ui::Outcome::Leave => s.exit = Some(Exit::User),
             }
         }
-        if s.menu_visible && overlay.session_page.is_none() && s.shortcut_sheet.is_some() {
+        super::palette::follow(s, overlay);
+        if s.menu_visible && overlay.session_page.is_none() && s.palette.is_some() {
+            super::palette::show(&ctx, window, s, overlay, pads, shortcuts, &title);
+        } else if s.menu_visible && overlay.session_page.is_none() && s.shortcut_sheet.is_some() {
             let from_menu = s.shortcut_sheet == Some(stream::Sheet::FromMenu);
             let style = glyphs::Style::of_brands(pads.pads.iter().map(gamepad::Pad::brand));
             let offered = s.controller_mouse_offered(pads);

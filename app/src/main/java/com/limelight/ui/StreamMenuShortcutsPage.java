@@ -34,6 +34,8 @@ final class StreamMenuShortcutsPage {
     private final List<String> draftKeys = new ArrayList<>();
     private TextView draftChord, draftError;
     private final Map<String, MaterialButton> keyCaps = new HashMap<>();
+    // Opens the command palette from the page's first row, for a controller; null leaves the row out.
+    private Runnable openPalette;
 
     StreamMenuShortcutsPage(Activity activity, ControlCenterPage sheet, StreamMenu.Shortcuts shortcuts,
                             Runnable onBack, Runnable onOpenShortcuts, Runnable onOpenEditor) {
@@ -43,6 +45,10 @@ final class StreamMenuShortcutsPage {
         this.onBack = onBack;
         this.onOpenShortcuts = onOpenShortcuts;
         this.onOpenEditor = onOpenEditor;
+    }
+
+    void setOpenPalette(Runnable open) {
+        openPalette = open;
     }
 
     void clearViews() {
@@ -67,6 +73,10 @@ final class StreamMenuShortcutsPage {
     // row to edit each. The user's come first so a new built-in never pushes them along (nightjar#61).
     TextView renderShortcuts() {
         TextView failure = null;
+        if (openPalette != null) {
+            MaterialButton palette = sheet.addPageAction(R.drawable.ic_glass_search, activity.getString(R.string.palette_title));
+            palette.setOnClickListener(view -> openPalette.run());
+        }
         List<KeyboardShortcuts.Shortcut> saved = shortcuts.saved();
         List<String[]> keys = new ArrayList<>();
         for (KeyboardShortcuts.Shortcut shortcut : saved) keys.add(names(shortcut.keys()));

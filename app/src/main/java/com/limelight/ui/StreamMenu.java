@@ -28,7 +28,9 @@ import java.util.function.Supplier;
  * them ({@link ControlCenterModel}, the same one desktop Nightjar draws from), the user's shortcuts and Add at the end
  * of Quick. Return to stream and the ways out of the session stand under every page. The overlay, the host's page,
  * the shortcuts and their editor open one level down, and Back there returns to the module. Y, X, LB and RB run the
- * cards that show them, on whichever module they are. Items a host or this stream cannot use are left out.
+ * cards that show them, on whichever module they are. Items a host or this stream cannot use are left out. With the
+ * command palette's In the Control Center style a search field stands at the top, and a query replaces the page with the
+ * palette's rows ({@link CommandPalette.Results}).
  */
 public final class StreamMenu {
     public enum Item {
@@ -279,6 +281,10 @@ public final class StreamMenu {
     // What the page was built from, so a refresh can tell a changed state from items that came or went.
     private List<Item> offeredItems = new ArrayList<>();
     private TextView failure;
+    // The command palette's search at the top (its In the Control Center style), and whether a query shows its rows now.
+    private android.widget.EditText search;
+    private CommandPalette.Results paletteResults;
+    private boolean searching, keepSearch, quietSearch;
 
     public StreamMenu(Activity activity, Supplier<Options> options, Listener listener) {
         this(activity, options, listener, null, null, null);
@@ -336,6 +342,70 @@ public final class StreamMenu {
         if (session != null && session.module != null) module = ControlCenterModel.tabOfModule(session.module);
         render(Page.MAIN, current, null, false);
         if (session != null && session.focused != null) dock.setStartFocus(rows.get(session.focused));
+    }
+
+    /**
+     * The command palette's In the Control Center style: a search field at the top; while it holds a query, the page
+     * shows the palette's rows for it, and {@code run} closes the Control Center and runs the chosen one.
+     */
+    public void setPaletteSearch(List<CommandPalette.Entry> palette, java.util.function.Consumer<CommandPalette.Entry> run) {
+        paletteResults = new CommandPalette.Results(dock.getContext(), palette, CommandPalette.keyboardAttached(), run);
+        search = CommandPalette.searchField(dock.getContext());
+        dock.setSearch(search);
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                if (!quietSearch) search(s.toString());
+            }
+        });
+        search.setOnEditorActionListener((field, action, event) -> {
+            if (searching) paletteResults.runBest();
+            return true;
+        });
+    }
+
+    /**
+     * Opened as the palette: the focus starts in the search field, with the soft keyboard (not on a TV, whose focus starts
+     * on the page as always).
+     */
+    public void focusSearch() {
+        if (search == null) return;
+        if (page != Page.MAIN) render(Page.MAIN, options.get(), null, false);
+        if (ControlCenterCards.television(dock.getContext())) return;
+        dock.setStartFocus(search);
+        search.requestFocus();
+        if (dock.getWindow() != null) {
+            dock.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                    | android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        }
+    }
+
+    /** The Shortcuts page's first row opens the command palette with {@code open}; null leaves it out. */
+    public void setOpenPalette(Runnable open) {
+        shortcutsPage.setOpenPalette(open);
+    }
+
+    // A query shows the palette's rows in place of the page and hides the tabs; an empty one brings the tab's page back.
+    private void search(String query) {
+        boolean focused = search.hasFocus();
+        if (query.trim().isEmpty()) {
+            if (!searching) return;
+            render(Page.MAIN, options.get(), null, false);
+        } else {
+            if (!searching || page != Page.MAIN) {
+                keepSearch = true;
+                render(Page.MAIN, options.get(), null, false);
+                keepSearch = false;
+            }
+            searching = true;
+            dock.tabBar().setVisibility(android.view.View.GONE);
+            view.clear();
+            rows.clear();
+            entries = new ArrayList<>();
+            paletteResults.show(view.content(), query);
+        }
+        if (focused) search.requestFocus();
     }
 
     // The panel polls the host only while its page is on screen.
@@ -454,6 +524,13 @@ public final class StreamMenu {
     }
 
     private void render(Page target, Options o, Item focus, boolean focusSlider) {
+        // Another page (a tab stepped to, a subpage) ends a search.
+        searching = false;
+        if (!keepSearch && search != null && search.length() > 0) {
+            quietSearch = true;
+            search.setText("");
+            quietSearch = false;
+        }
         page = target;
         stopRadeon();
         view.clear();
@@ -625,7 +702,7 @@ public final class StreamMenu {
      * the pages: Y, X, LB or RB.
      */
     public boolean hotkey(int keyCode) {
-        if (page != Page.MAIN || model == null) return false;
+        if (page != Page.MAIN || searching || model == null) return false;
         String key;
         switch (keyCode) {
             case android.view.KeyEvent.KEYCODE_BUTTON_Y: key = "y"; break;
@@ -736,7 +813,7 @@ public final class StreamMenu {
      * the switches and the header in place, or the page again when items or its notices came or went.
      */
     public void refresh() {
-        if (page != Page.MAIN || !dock.isShowing()) return;
+        if (page != Page.MAIN || searching || !dock.isShowing()) return;
         Options o = options.get();
         StepSlider slider = modulePage.bitrateSlider();
         boolean sliding = slider != null && (slider.isTouching() || slider.isPressed());

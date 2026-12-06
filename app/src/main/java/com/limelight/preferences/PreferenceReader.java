@@ -246,6 +246,7 @@ final class PreferenceReader {
         config.micGainPercent = MicGain.clampPercent(prefs.getInt(MIC_GAIN_PREF_STRING, MicGain.DEFAULT_PERCENT));
         config.micButton = prefs.getBoolean(MIC_BUTTON_PREF_STRING, true);
         config.floatingMenuButton = prefs.getBoolean(FLOATING_MENU_BUTTON_PREF_STRING, false);
+        config.paletteStyle = prefs.getString(PreferenceConfiguration.PALETTE_STYLE_PREF_STRING, "over_stream");
         config.oscFloatingSticks = !OSC_STICK_FIXED.equals(prefs.getString(OSC_STICK_MODE_PREF_STRING, null));
         config.oscStickDeadzone = Math.max(0, Math.min(MAX_OSC_STICK_DEADZONE,
                 prefs.getInt(OSC_STICK_DEADZONE_PREF_STRING, DEFAULT_OSC_STICK_DEADZONE)));
@@ -299,6 +300,7 @@ final class PreferenceReader {
         config.disableRumble = FoldedChoice.VIBRATION.isOff(prefs);
         config.rumbleFeel = FoldedChoice.VIBRATION.valueWhileOn(prefs);
         config.backAsMeta = prefs.getBoolean(BACK_AS_META_PREF_STRING, false);
+        config.ctrlKPalette = prefs.getBoolean(PreferenceConfiguration.CTRL_K_PALETTE_PREF_STRING, true);
         config.backOpensMenu = prefs.getBoolean(BACK_OPENS_MENU_PREF_STRING, false);
         config.gamepadQuitCombo = prefs.getString(GAMEPAD_QUIT_COMBO_PREF_STRING, "off");
         config.gamepadMenuCombo = prefs.getString(GAMEPAD_MENU_COMBO_PREF_STRING, PreferenceConfiguration.DEFAULT_GAMEPAD_MENU_COMBO);

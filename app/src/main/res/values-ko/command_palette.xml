@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">명령 팔레트</string>
+    <string name="palette_search_hint">작업 검색</string>
+    <string name="palette_group_recent">최근</string>
+    <string name="palette_group_stream">스트림</string>
+    <string name="palette_group_pc">PC로 보내기</string>
+    <string name="palette_empty">“%1$s”와(과) 일치하는 작업이 없습니다.</string>
+
+    <string name="title_palette_style">명령 팔레트 표시</string>
+    <string name="summary_palette_style">스트림 위에서는 팔레트만 엽니다. 제어 센터 안에서는 검색 창에 포커스를 둔 채 제어 센터를 엽니다.</string>
+    <string-array name="palette_style_names">
+        <item>스트림 위</item>
+        <item>제어 센터 안</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K로 명령 팔레트 열기</string>
+    <string name="summary_ctrl_k_palette">스트림 중 Ctrl+K를 누르면 모든 스트림 작업을 찾아 실행하는 팔레트가 열립니다. PC의 앱에 Ctrl+K가 필요하면 끄세요. Ctrl+Alt+Shift+H로도 팔레트를 열 수 있습니다.</string>
+</resources>

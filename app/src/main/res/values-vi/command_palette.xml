@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The command palette over a stream (ui/CommandPalette.java, nightjar_policy::palette). -->
+<resources>
+    <string name="palette_title">Bảng lệnh</string>
+    <string name="palette_search_hint">Tìm thao tác</string>
+    <string name="palette_group_recent">Gần đây</string>
+    <string name="palette_group_stream">Luồng</string>
+    <string name="palette_group_pc">Gửi tới PC</string>
+    <string name="palette_empty">Không có thao tác nào khớp với “%1$s”.</string>
+
+    <string name="title_palette_style">Hiển thị bảng lệnh</string>
+    <string name="summary_palette_style">Trên luồng chỉ mở bảng lệnh. Trong Trung tâm điều khiển mở Trung tâm điều khiển với ô tìm kiếm được chọn.</string>
+    <string-array name="palette_style_names">
+        <item>Trên luồng</item>
+        <item>Trong Trung tâm điều khiển</item>
+    </string-array>
+
+    <string name="title_ctrl_k_palette">Ctrl+K mở bảng lệnh</string>
+    <string name="summary_ctrl_k_palette">Ctrl+K khi đang phát luồng sẽ mở bảng lệnh, nơi tìm và chạy mọi thao tác của luồng. Hãy tắt nếu ứng dụng trên PC cần Ctrl+K; Ctrl+Alt+Shift+H vẫn mở bảng lệnh.</string>
+</resources>

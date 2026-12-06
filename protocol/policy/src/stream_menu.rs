@@ -371,6 +371,11 @@ pub mod json {
         CheckHotkey { id: String, keys: Vec<String>, bindings: shortcuts::HotkeyBindings },
         /// Whether a hotkey may go back to its default: null, or why not ([`shortcuts::check_reset`]).
         CheckReset { id: String, bindings: shortcuts::HotkeyBindings },
+        /// The command palette's rows for a query: the candidates' places, best first
+        /// ([`crate::palette::rank`]).
+        PaletteRank { query: String, candidates: Vec<crate::palette::Candidate>, #[serde(default)] recent: Vec<String> },
+        /// The palette's recent list after an action ran ([`crate::palette::remember`]).
+        PaletteRemember { recent: Vec<String>, id: String },
     }
 
     /// Why a request was refused: a code and what it names.
@@ -445,6 +450,8 @@ pub mod json {
                 shortcuts::check_reset(shortcuts::Client::Android, &id, &bindings)?;
                 Value::Null
             }
+            Request::PaletteRank { query, candidates, recent } => json!(crate::palette::rank(&query, &candidates, &recent)),
+            Request::PaletteRemember { recent, id } => json!(crate::palette::remember(&recent, &id)),
         })
     }
 

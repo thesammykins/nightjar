@@ -68,6 +68,9 @@ public class PreferenceConfiguration extends SettingsCatalogGen {
     public int micGainPercent = MicGain.DEFAULT_PERCENT;
     public boolean micButton = true;
     public boolean floatingMenuButton;
+    public static final String PALETTE_STYLE_PREF_STRING = "list_palette_style";
+    /** Where the command palette shows ({@code list_palette_style}): over the stream, or in the Control Center. */
+    public String paletteStyle = "over_stream";
     public boolean oscFloatingSticks = true;
     public int oscStickDeadzone = DEFAULT_OSC_STICK_DEADZONE;
     public String language;
@@ -136,6 +139,9 @@ public class PreferenceConfiguration extends SettingsCatalogGen {
     /** The rumble response curve ({@code list_rumble_feel}): "standard", "strong" or "subtle". */
     public String rumbleFeel = "standard";
     public boolean backAsMeta;
+    public static final String CTRL_K_PALETTE_PREF_STRING = "checkbox_ctrl_k_palette";
+    /** Ctrl+K from a physical keyboard opens the command palette instead of reaching the PC. */
+    public boolean ctrlKPalette = true;
     public boolean backOpensMenu;
     /** The controller quit combo ({@code list_gamepad_quit_combo}); "off" leaves it to the stream menu. */
     public String gamepadQuitCombo = "off";

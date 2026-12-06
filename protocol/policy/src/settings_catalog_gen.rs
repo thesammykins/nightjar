@@ -4,9 +4,9 @@
 use std::ops::RangeInclusive;
 
 /// Total Android settings rows documented in `settings.toml`.
-pub const ANDROID_SETTING_COUNT: usize = 184;
+pub const ANDROID_SETTING_COUNT: usize = 186;
 /// Total Desktop `Settings` fields declared in `settings.toml`.
-pub const DESKTOP_SETTING_COUNT: usize = 125;
+pub const DESKTOP_SETTING_COUNT: usize = 128;
 
 /// Default Hold Guide to open the Control Center duration in milliseconds.
 pub const DEFAULT_GUIDE_MENU_HOLD_MS: u32 = 1000;
@@ -458,6 +458,12 @@ pub const SHARED_SETTINGS: &[SharedSetting] = &[
         scope: "global",
     },
     SharedSetting {
+        android_key: "list_palette_style",
+        desktop_key: "palette_style",
+        tier: "more",
+        scope: "global",
+    },
+    SharedSetting {
         android_key: "seekbar_mouse_speed",
         desktop_key: "mouse_speed",
         tier: "more",
@@ -472,6 +478,12 @@ pub const SHARED_SETTINGS: &[SharedSetting] = &[
     SharedSetting {
         android_key: "checkbox_native_touchpad",
         desktop_key: "native_touchpad",
+        tier: "more",
+        scope: "global",
+    },
+    SharedSetting {
+        android_key: "checkbox_ctrl_k_palette",
+        desktop_key: "ctrl_k_palette",
         tier: "more",
         scope: "global",
     },

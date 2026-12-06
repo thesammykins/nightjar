@@ -184,11 +184,12 @@ impl App {
                 return true;
             }
             let page = self.overlay.menu_page != stream_menu::Page::Grid;
-            match menu_step(key_action, back, repeat, streaming.shortcut_sheet.is_some(), self.overlay.session_page.is_some(), page) {
+            let sheet = streaming.shortcut_sheet.is_some() || streaming.palette.is_some();
+            match menu_step(key_action, back, repeat, sheet, self.overlay.session_page.is_some(), page) {
                 MenuStep::Pass => {}
                 MenuStep::Swallow => return true,
                 MenuStep::ToggleSheet => {
-                    streaming.toggle_shortcut_sheet(self.window, &mut self.pads);
+                    streaming.toggle_palette(self.window, &mut self.pads);
                     if std::mem::take(&mut streaming.close_session_page_requested) {
                         self.overlay.close_session_page(streaming);
                     }
@@ -208,7 +209,16 @@ impl App {
                     self.overlay.close_session_page(streaming);
                     return true;
                 }
-                MenuStep::CloseSheet => { streaming.close_shortcut_sheet(self.window, &mut self.pads); return true; }
+                MenuStep::CloseSheet => {
+                    // The palette draws over the sheet's place, so Back closes it first.
+                    if streaming.palette.is_some() {
+                        streaming.close_palette(self.window, &mut self.pads);
+                        self.overlay.sync_to_stream(streaming);
+                    } else {
+                        streaming.close_shortcut_sheet(self.window, &mut self.pads);
+                    }
+                    return true;
+                }
                 MenuStep::ClosePage => {
                     if self.overlay.menu_page == stream_menu::Page::Commands
                         && streaming.pending_command.take().is_some()
@@ -235,7 +245,7 @@ impl App {
                 }
             }
             // Y, X, LB and RB run their assigned tiles (LT and RT step the 4-pill tab bar).
-            if kind == SDL_EVENT_GAMEPAD_BUTTON_DOWN && !page && self.overlay.session_page.is_none() && streaming.shortcut_sheet.is_none() {
+            if kind == SDL_EVENT_GAMEPAD_BUTTON_DOWN && !page && self.overlay.session_page.is_none() && !sheet {
                 // SAFETY: union member read by event type.
                 let button = SDL_GamepadButton(i32::from(unsafe { event.gbutton.button }));
                 if let Some(key) = stream_menu::offered_hotkey(hotkey_sdl::menu_nav_button(button), &self.overlay.menu_hotkeys) {
@@ -258,7 +268,7 @@ impl App {
                     if let Some(forward) = self.overlay.triggers.pull(right, axis.value)
                         && !page
                         && self.overlay.session_page.is_none()
-                        && streaming.shortcut_sheet.is_none()
+                        && !sheet
                     {
                         self.overlay.center.request_step(forward);
                         streaming.needs_redraw = true;

@@ -6,6 +6,8 @@ public final class FingerTapGesture {
     public static final String MIDDLE_CLICK = "middle_click";
     public static final String DESKTOP_CONTROLS = "desktop_controls";
     public static final String PC_KEYBOARD = "pc_keyboard";
+    /** The command palette (ui/CommandPalette). */
+    public static final String PALETTE = "palette";
     public static final String NONE = "none";
     public static final long TIME_LIMIT_MS = 300;
 

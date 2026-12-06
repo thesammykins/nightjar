@@ -4,7 +4,8 @@
  * wide; a sheet from the bottom on an upright phone. It keeps the panel clear of the system bars, a cutout and a TV's
  * overscan, draws the scrim around it, closes on a tap beside it, and on the sheet follows a finger: a drag down from
  * the grabber, the rail or the footer, or one the page hands over once it is scrolled to its top, moves the sheet and
- * past a threshold closes it; a swipe across the page steps to the next module.
+ * past a threshold closes it; a swipe across the page steps to the next module. The command palette stands in it too
+ * ({@link CommandPalette}): centred near the top on everything wide instead of docked, and above the soft keyboard.
  */
 package com.limelight.ui;
 
@@ -71,6 +72,9 @@ final class ControlCenterFrame extends ViewGroup implements NestedScrollingParen
     private VelocityTracker velocity;
     private float downX, downY, lastY;
     private boolean downOutside, downOnPage, downInPage, dragging, swiping, nested;
+    // The command palette's: a centred panel at most this wide (0 docks it), kept above the soft keyboard.
+    private int centerWidth, imeBottom;
+    private boolean followsIme;
 
     ControlCenterFrame(Context context, View panel, Listener listener) {
         super(context);
@@ -90,6 +94,12 @@ final class ControlCenterFrame extends ViewGroup implements NestedScrollingParen
         addView(panel);
         ViewCompat.setOnApplyWindowInsetsListener(this, (view, windowInsets) -> {
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int ime = followsIme ? windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+            if (ime != imeBottom) {
+                imeBottom = ime;
+                padPanel();
+                requestLayout();
+            }
             setInsets(bars.left, bars.top, bars.right, bars.bottom);
             return windowInsets;
         });
@@ -105,7 +115,7 @@ final class ControlCenterFrame extends ViewGroup implements NestedScrollingParen
 
     // The sheet runs to the window's bottom edge; its footer stays above the gesture bar.
     private void padPanel() {
-        int bottom = sheet ? insets.bottom : 0;
+        int bottom = sheet && imeBottom == 0 ? insets.bottom : 0;
         if (panel.getPaddingBottom() != bottom) panel.setPadding(0, 0, 0, bottom);
     }
 
@@ -132,6 +142,24 @@ final class ControlCenterFrame extends ViewGroup implements NestedScrollingParen
         return sheet;
     }
 
+    /** Off the sheet, a panel centred near the top, at most {@code maxWidth} pixels wide, as tall as its content; 0 docks it. */
+    void setCentered(int maxWidth) {
+        centerWidth = maxWidth;
+        requestLayout();
+    }
+
+    /** Keeps the panel above the soft keyboard while it shows. */
+    void setFollowsIme(boolean follows) {
+        followsIme = follows;
+        ViewCompat.requestApplyInsets(this);
+    }
+
+    // Room for a centred panel: below the bars and the gap, above the bars or the keyboard, a little down from the top.
+    private int centerTop(int height) {
+        int gap = television ? safeTv : margin;
+        return insets.top + gap + Math.round((height - insets.top - Math.max(insets.bottom, imeBottom) - gap * 2) * 0.1f);
+    }
+
     /** How far the sheet is dragged down now, in pixels. */
     float offset() {
         return offset;
@@ -155,8 +183,13 @@ final class ControlCenterFrame extends ViewGroup implements NestedScrollingParen
         int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec);
         setMeasuredDimension(width, height);
         if (sheet) {
-            int room = height - insets.top - topGap;
+            int room = height - insets.top - topGap - imeBottom;
             panel.measure(exactly(width - insets.left - insets.right), exactly(Math.min(room, Math.round(height * SHEET_SHARE))));
+        } else if (centerWidth > 0) {
+            int gap = television ? safeTv : margin;
+            int wide = Math.min(centerWidth, width - insets.left - insets.right - gap * 2);
+            int tall = height - Math.max(insets.bottom, imeBottom) - gap - centerTop(height);
+            panel.measure(exactly(wide), MeasureSpec.makeMeasureSpec(Math.max(0, tall), MeasureSpec.AT_MOST));
         } else {
             int gap = television ? safeTv : margin;
             panel.measure(exactly(dockWidth(width)), exactly(height - insets.top - insets.bottom - gap * 2));
@@ -168,7 +201,11 @@ final class ControlCenterFrame extends ViewGroup implements NestedScrollingParen
         int width = r - l, height = b - t;
         int wide = panel.getMeasuredWidth(), tall = panel.getMeasuredHeight();
         if (sheet) {
-            panel.layout(insets.left, height - tall, insets.left + wide, height);
+            panel.layout(insets.left, height - imeBottom - tall, insets.left + wide, height - imeBottom);
+        } else if (centerWidth > 0) {
+            int left = insets.left + (width - insets.left - insets.right - wide) / 2;
+            int top = centerTop(height);
+            panel.layout(left, top, left + wide, top + tall);
         } else {
             int gap = television ? safeTv : margin;
             boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;

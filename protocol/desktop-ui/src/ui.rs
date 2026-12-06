@@ -5,6 +5,7 @@ mod backdrop;
 mod cards;
 mod chrome;
 pub mod control_center;
+pub mod command_palette;
 pub mod control_center_cards;
 mod controller_studio;
 #[allow(dead_code, reason = "generated: every token is listed, the pages use them as they are redesigned")]
@@ -34,6 +35,7 @@ mod pages;
 pub mod party_audio;
 pub(crate) mod pcs;
 mod settings;
+mod search_actions;
 mod settings_previews;
 mod spring;
 pub mod stream_hud;

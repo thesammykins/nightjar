@@ -114,6 +114,8 @@ pub(in crate::ui) fn value_text_for(key: &str, s: &Settings, display: &Display, 
         "controllers" | "multi_controller" => tr(controllers_name(Controllers::from_saved(s.controllers, s.multi_controller))).to_owned(),
         "lower_bitrate" => tr(lower_bitrate_name(s.lower_bitrate)).to_owned(),
         "back_opens_menu" | "back_as_guide" => tr(back_button_name(BackButton::from_saved(s.back_opens_menu, s.back_as_guide))).to_owned(),
+        "palette_style" => tr(palette_style_name(s.palette_style)).to_owned(),
+        "mac_key_names" => tr(mac_key_names_name(s.mac_key_names)).to_owned(),
         "capture_system_keys" | "system_keys_fullscreen_only" => tr(system_keys_name(SystemKeys::from_saved(s.capture_system_keys, s.system_keys_fullscreen_only))).to_owned(),
         "client_roaming" | "roaming_metered" => tr(roaming_name(Roaming::from_saved(s.client_roaming, s.roaming_metered))).to_owned(),
         "prefer_yuv444" => sharp_color_name(sharp_color(s)).to_owned(),
@@ -243,6 +245,7 @@ pub(in crate::ui) const ANDROID_KEYS: &[(&str, &str)] = &[
     // Mouse & keyboard
     ("mouse_mode", "checkbox_absolute_mouse_mode"),
     ("keyboard_follows_text_fields", "checkbox_keyboard_follows_text_fields"), ("clipboard_sync", "checkbox_clipboard_sync"),
+    ("palette_style", "list_palette_style"), ("ctrl_k_palette", "checkbox_ctrl_k_palette"),
     // Controller
     ("controllers", "controllers"), ("controller_buttons", "controller_button_mapping"),
     ("controller_test", "controller_test"), ("swap_face_buttons", "checkbox_flip_face_buttons"),

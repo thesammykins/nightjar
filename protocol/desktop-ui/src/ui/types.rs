@@ -158,6 +158,8 @@ pub enum Command {
     /// Close the running game through the PC's native API.
     CloseGame(u64),
     SaveSettings,
+    /// A launcher action the search ran that is the app's: full screen or a screenshot.
+    RunAction(crate::shortcuts::Action),
     CancelConnect,
     /// The first run: start looking for PCs on the network again, after it could not start.
     SearchAgain,
